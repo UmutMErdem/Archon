@@ -5,6 +5,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Added
+- `resources.md`: registry of 40 verified third-party agent resources with risk level and target personas; recommended in Phase 0 Step 2c and installed only with the user's approval; validator category RESOURCES (D-012).
 - `profiles/` with `PROFILE_TEMPLATE.md`: tool, vendor, and region bindings (D-011). Shipped: `eda_kicad.md`, `fab_jlcpcb.md`, `sourcing_base.md` (procedure and procurement workbook), `sourcing_tr.md`. Phase 0 Step 2b loads them; validator category PROFILE; `bootstrap_target.py --profile`.
 - `hardware_design.md`: schematic conventions, schematic equivalence, design rule tests, independent calculation check, layer connectivity report, release manifest.
 - Engine rules from the PCB design guide (D-010): evidence tags `[verified]` / `[hypothesis]` / `[estimate]`, absolute dates, justified not-applicable verdicts, rule traceability (`rules.md`); source precedence and explicit-only approval (`05_orchestration.md`); supersede-not-delete and session handoff (`06_maintenance.md`, `files_spec.md`).

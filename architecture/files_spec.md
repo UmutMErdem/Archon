@@ -5,6 +5,7 @@ The AI must generate ALL of the following markdown files. Domain-specific conten
 ### AGENTS.md
 - Expert persona definition for this project (refreshed every session)
 - Active profiles (`profiles/*.md`) with type and `last_verified` date
+- Installed agent resources (`resources.md` ID, version or commit, install date, who approved)
 - Must-follow constraints: domain-specific boundaries, safety rules, timing, API/protocol contracts
 - Architecture quick-reference: key components/services/hardware and relationships (table)
 - Validation checklist: exact commands or procedures to verify correctness

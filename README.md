@@ -36,6 +36,7 @@ Instead of embedding rules and personas directly inside target codebases, Archon
 | [CROSS_DOMAIN_MATRIX.md](CROSS_DOMAIN_MATRIX.md) | Persona cross-domain interface relationships |
 | [PERSONA_TEMPLATE.md](PERSONA_TEMPLATE.md) | Blueprint for creating new domain personas |
 | [PROFILE_TEMPLATE.md](PROFILE_TEMPLATE.md) | Blueprint for creating new tool, vendor, or region profiles |
+| [resources.md](resources.md) | Third-party agent resources with risk levels and target personas; installed only with the user's approval |
 
 ### Domain Expert Personas (30 personas)
 
@@ -69,7 +70,7 @@ A persona states what to check; a profile binds it to one EDA tool, fabricator, 
 ### Helper Utilities & Validation
 | File / Folder | Description |
 |---|---|
-| [scripts/validate_manifesto.py](scripts/validate_manifesto.py) | Linter: template integrity, inheritance, placeholders, compliance IDs, registry (signals / README / Phase 0 question), canonical and symmetric interfaces, signal overlaps, matrix freshness, links with anchors, and profile contracts (type, targets, base, headings, sourced and dated values). Any error exits 1 |
+| [scripts/validate_manifesto.py](scripts/validate_manifesto.py) | Linter: template integrity, inheritance, placeholders, compliance IDs, registry (signals / README / Phase 0 question), canonical and symmetric interfaces, signal overlaps, matrix freshness, links with anchors, profile contracts (type, targets, base, headings, sourced and dated values), and the agent resources registry. Any error exits 1 |
 | [scripts/sync_matrix.py](scripts/sync_matrix.py) | Generator: the only writer of `CROSS_DOMAIN_MATRIX.md` (table + relationship diagram). `--check` exits 1 if the file is stale |
 | [scripts/calculate_complexity.py](scripts/calculate_complexity.py) | Report: per-persona completeness score (sections + interfaces + compliance bullets). `--min-score N` turns it into a gate |
 | [scripts/detect_domain.py](scripts/detect_domain.py) | Detector: scores a target workspace against `detection_signals.md` and proposes Tier 1 / Tier 2 personas |

@@ -320,3 +320,46 @@ def test_check_profile_base_type_and_table_shape():
         "## Values: add a table with Source and Checked columns"
     ]
     assert vm.check_profile("no frontmatter", [], {})[0].startswith("Frontmatter error")
+
+
+RESOURCES_HEAD = (
+    "## Registry\n\n"
+    "| ID | Resource | Kind | Source | License | Risk | Applies to | Use | Checked |\n"
+    "|---|---|---|---|---|---|---|---|---|\n"
+)
+GOOD_ROW = (
+    "| R-01 | X | skill | [a/b](https://github.com/a/b) | MIT | low | any | does x | 2026-12-06 |\n"
+)
+
+
+def test_real_resources_registry_is_checked():
+    content = vm.read_text(vm.RESOURCES_PATH)
+    assert vm.check_resources(content, vm.list_persona_files(vm.PERSONAS_DIR)) == []
+    assert content.count("| R-") >= 40
+
+
+def test_check_resources_accepts_good_rows():
+    rows = GOOD_ROW + GOOD_ROW.replace("R-01", "R-02").replace("any", "a.md, b.md")
+    assert vm.check_resources(RESOURCES_HEAD + rows, ["a.md", "b.md"]) == []
+
+
+def test_check_resources_flags_each_contract_break():
+    bad = (
+        "| R-01 | X | tool | http://a.b | | severe | any, a.md | | soon |\n"
+        "| R-01 | Y | skill | [a/b](https://github.com/a/b) | MIT | low | nope.md | y | 2026-12-06 |\n"
+        "| R-03 | short |\n"
+    )
+    errors = vm.check_resources(RESOURCES_HEAD + bad, ["a.md"])
+    assert "R-01: kind 'tool' is not one of app, cli, mcp, plugin, skill" in errors
+    assert "R-01: Source must be a markdown link to an https URL" in errors
+    assert "R-01: License is empty (write 'none' if the repository has none)" in errors
+    assert "R-01: risk 'severe' is not one of low, medium, high" in errors
+    assert "R-01: Applies to is 'any', 'personal', or a list of persona files" in errors
+    assert "R-01: Use is empty" in errors
+    assert "R-01: Checked must be YYYY-MM-DD" in errors
+    assert "row 'R-01': ID must be a unique R-NN" in errors
+    assert "R-01: Applies to 'nope.md' does not exist in personas/" in errors
+    assert "row 'R-03' has 2 cells, expected 9" in errors
+    assert vm.check_resources("## Registry\n| A | B |\n|---|---|\n", []) == [
+        "## Registry: table header must be " + " | ".join(vm.RESOURCE_COLUMNS)
+    ]

@@ -22,6 +22,12 @@ A profile in `<ARCHON_ROOT>/profiles/` binds a persona's tool-agnostic rules to 
 4. If no profile exists for a tool, vendor, or region the project uses, apply the persona alone, ask the user for the vendor's current capability or documentation, and offer to create a profile from [PROFILE_TEMPLATE.md](../PROFILE_TEMPLATE.md).
 5. List the active profiles with their `last_verified` dates in the target's AGENTS.md.
 
+### Step 2c — Recommend Agent Resources
+[resources.md](../resources.md) lists third-party skills, plugins, MCP servers, and CLIs with risk level and target personas.
+1. Select rows whose **Applies to** names a loaded Tier 1 or Tier 2 persona, plus `any` rows that address a need of this project. Never recommend `personal` rows unless the user asks for them.
+2. Offer at most five, most useful first, each with source, license, risk, and what it runs or sends. Re-check a row whose **Checked** date is older than 180 days.
+3. Install nothing without the user's explicit approval of each resource, following the Install policy in resources.md. Record installed resources in the target's AGENTS.md.
+
 ### Step 3 — Discovery Questions
 Pick exactly one branch:
 - **Session resumption** — the workspace contains `PROJECT_STATE.md` and `AGENTS.md`, and `PROJECT_STATE.md` does **not** contain `Status: SCAFFOLDED`: read both files first to load the active persona, open issues, current development state, and the Session Handoff section if present, then analyze only what changed (Phase 0.6).

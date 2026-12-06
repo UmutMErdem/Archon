@@ -363,3 +363,27 @@ def test_check_resources_flags_each_contract_break():
     assert vm.check_resources("## Registry\n| A | B |\n|---|---|\n", []) == [
         "## Registry: table header must be " + " | ".join(vm.RESOURCE_COLUMNS)
     ]
+
+
+INSTALL_HEAD = "## Install Methods\n\n| ID | Method | Ref | Path |\n|---|---|---|---|\n"
+SHA = "a" * 40
+
+
+def test_check_install_table():
+    reg = RESOURCES_HEAD + GOOD_ROW + GOOD_ROW.replace("R-01", "R-02")
+    good = INSTALL_HEAD + f"| R-01 | copy | {SHA} | skills/x |\n| R-02 | manual | {SHA} | - |\n"
+    assert vm.check_install_table(reg + "\n" + good) == []
+    bad = INSTALL_HEAD + (
+        f"| R-01 | clone | abc | ../x |\n| R-01 | copy | {SHA} | - |\n| R-09 | manual | {SHA} | - |\n| R-04 |\n"
+    )
+    errors = vm.check_install_table(reg + "\n" + bad)
+    assert "## Install Methods: R-01 method 'clone' is not copy or manual" in errors
+    assert "## Install Methods: R-01 Ref must be a full 40-character commit SHA" in errors
+    assert "## Install Methods: R-01 copy needs a relative Path inside the repository" in errors
+    assert "## Install Methods: R-09 is not in the Registry" in errors
+    assert "## Install Methods: R-02 has no install row" in errors
+    assert "## Install Methods: R-01 listed twice" in errors
+    assert "## Install Methods: row 'R-04' has 1 cells, expected 4" in errors
+    assert vm.check_install_table(reg) == [
+        "## Install Methods: table header must be " + " | ".join(vm.INSTALL_COLUMNS)
+    ]

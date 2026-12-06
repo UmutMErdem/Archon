@@ -1,6 +1,13 @@
 # DECISIONS.md
 > Design/architecture decision log. Newest first.
 ---
+## D-013 · Ask-then-install for agent resources
+**Date:** 2026-12-06
+**Decision:** `resources.md` gets an Install Methods table: every resource is pinned to a full commit SHA and is either `copy` (skill folders copied from the pinned tarball) or `manual` (user installs from the README at the pinned commit). `scripts/install_resource.py` asks before each resource with `N` as the default, needs the ID typed back for high risk, refuses to overwrite an installed skill without `--force`, and appends the install to the target's AGENTS.md. The validator checks the table (one pinned row per resource).
+**Rationale:** Someone who clones Archon got recommendations but no defined way to install them, so each agent improvised commands from READMEs. Running install commands from a markdown table would let whoever edits the table run code on users' machines; the installer therefore only downloads files at a pinned commit and never executes anything from a resource. Plugins, MCP servers, CLIs, apps, and unlicensed repositories stay manual.
+**Impact:** 10 resources are `copy`, 30 `manual`. Changing a pinned SHA is a reviewed change to resources.md. Stdlib only (urllib, tarfile with safe-member filtering).
+
+---
 ## D-012 · Agent resources registry
 **Date:** 2026-12-06
 **Decision:** New `resources.md` lists third-party agent resources (skills, plugins, MCP servers, CLIs, apps): ID, source, license, risk (low/medium/high), target personas (`any`, `personal`, or persona files), use, and check date. Phase 0 Step 2c recommends at most five matching rows; nothing is installed without the user's explicit approval of each resource, and installs are recorded in the target's AGENTS.md. Rejected candidates stay in a "Not listed" table with the reason. The validator checks the table (category RESOURCES).

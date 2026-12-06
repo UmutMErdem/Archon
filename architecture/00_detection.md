@@ -26,7 +26,7 @@ A profile in `<ARCHON_ROOT>/profiles/` binds a persona's tool-agnostic rules to 
 [resources.md](../resources.md) lists third-party skills, plugins, MCP servers, and CLIs with risk level and target personas.
 1. Select rows whose **Applies to** names a loaded Tier 1 or Tier 2 persona, plus `any` rows that address a need of this project. Never recommend `personal` rows unless the user asks for them.
 2. Offer at most five, most useful first, each with source, license, risk, and what it runs or sends. Re-check a row whose **Checked** date is older than 180 days.
-3. Install nothing without the user's explicit approval of each resource, following the Install policy in resources.md. Record installed resources in the target's AGENTS.md.
+3. Install nothing without the user's explicit approval of each resource, following the Install policy in resources.md. Use `python <ARCHON_ROOT>/scripts/install_resource.py R-NN --target <project>`: it asks for each resource, downloads `copy` resources at their pinned commit without running their code, and records them in the target's AGENTS.md. For `manual` resources give the user the README link it prints; do not run their install commands yourself.
 
 ### Step 3 — Discovery Questions
 Pick exactly one branch:

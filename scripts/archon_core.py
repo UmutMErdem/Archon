@@ -125,6 +125,16 @@ def extract_section(content, heading):
     return m.group(1) if m else None
 
 
+def table_rows(section):
+    """Cells of each markdown table row in a section, separator rows excluded."""
+    rows = [line for line in section.splitlines() if line.startswith("|")]
+    return [
+        [c.strip() for c in r.strip().strip("|").split("|")]
+        for r in rows
+        if not r.startswith("|---")
+    ]
+
+
 def section_bullets(content, heading):
     body = extract_section(content, heading) or ""
     return [line.strip()[2:].strip() for line in body.splitlines() if line.strip().startswith("- ")]

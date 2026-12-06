@@ -33,6 +33,7 @@ from archon_core import (
     section_bullets,
     setup_utf8,
     split_list,
+    table_rows,
 )
 
 MIN_PERSONA_LINES = 30
@@ -205,13 +206,6 @@ PROFILE_HEADINGS = ["## Scope", "## Bindings", "## Values", "## Procedure", "## 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def _table_rows(section):
-    rows = [line for line in section.splitlines() if line.startswith("|")]
-    return [
-        [c.strip() for c in row.strip("|").split("|")] for row in rows if not row.startswith("|---")
-    ]
-
-
 def check_profile(content, persona_files, profile_metas):
     """Frontmatter, type, targets, base, headings, and a sourced, dated Values table."""
     meta, fm_err = parse_frontmatter(content)
@@ -234,7 +228,7 @@ def check_profile(content, persona_files, profile_metas):
     for heading in PROFILE_HEADINGS:
         if not re.search(r"^" + re.escape(heading) + r"\s*$", content, re.MULTILINE):
             errors.append(f"Missing required heading: '{heading}'")
-    rows = _table_rows(extract_section(content, "## Values") or "")
+    rows = table_rows(extract_section(content, "## Values") or "")
     if not rows:
         return errors + ["## Values: add a table with Source and Checked columns"]
     header = [c.lower() for c in rows[0]]
@@ -269,7 +263,7 @@ SOURCE_LINK_RE = re.compile(r"^\[[^\]]+\]\((https://[^)\s]+)\)$")
 
 def check_resources(content, persona_files):
     """Registry rows: unique IDs, known kind and risk, https source, real personas, dated check."""
-    rows = _table_rows(extract_section(content, "## Registry") or "")
+    rows = table_rows(extract_section(content, "## Registry") or "")
     if not rows or [c.lower() for c in rows[0]] != RESOURCE_COLUMNS:
         return ["## Registry: table header must be " + " | ".join(RESOURCE_COLUMNS)]
     errors, seen = [], set()
@@ -300,6 +294,42 @@ def check_resources(content, persona_files):
             errors.append(f"{rid}: Use is empty")
         if not DATE_RE.match(checked):
             errors.append(f"{rid}: Checked must be YYYY-MM-DD")
+    return errors
+
+
+INSTALL_COLUMNS = ["id", "method", "ref", "path"]
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def check_install_table(content):
+    """Every registry ID has one pinned install row; copy rows name a path."""
+    ids = [r[0] for r in table_rows(extract_section(content, "## Registry") or "")[1:]]
+    rows = table_rows(extract_section(content, "## Install Methods") or "")
+    if not rows or [c.lower() for c in rows[0]] != INSTALL_COLUMNS:
+        return ["## Install Methods: table header must be " + " | ".join(INSTALL_COLUMNS)]
+    errors, seen = [], []
+    for row in rows[1:]:
+        if len(row) != len(INSTALL_COLUMNS):
+            errors.append(f"## Install Methods: row '{row[0]}' has {len(row)} cells, expected 4")
+            continue
+        rid, method, ref, sub = row
+        seen.append(rid)
+        if rid not in ids:
+            errors.append(f"## Install Methods: {rid} is not in the Registry")
+        if method not in ("copy", "manual"):
+            errors.append(f"## Install Methods: {rid} method '{method}' is not copy or manual")
+        if not SHA_RE.match(ref):
+            errors.append(f"## Install Methods: {rid} Ref must be a full 40-character commit SHA")
+        if method == "copy" and (sub in ("", "-") or ".." in sub.split("/") or sub.startswith("/")):
+            errors.append(
+                f"## Install Methods: {rid} copy needs a relative Path inside the repository"
+            )
+    errors += [f"## Install Methods: {rid} has no install row" for rid in ids if rid not in seen]
+    errors += [
+        f"## Install Methods: {rid} listed twice"
+        for rid in sorted(set(seen))
+        if seen.count(rid) > 1
+    ]
     return errors
 
 
@@ -536,7 +566,8 @@ def run():
         errors += [("PROFILE", f"profiles/{pf}: {msg}") for msg in found]
 
     if os.path.exists(RESOURCES_PATH):
-        found = check_resources(read_text(RESOURCES_PATH), persona_files)
+        resources_md = read_text(RESOURCES_PATH)
+        found = check_resources(resources_md, persona_files) + check_install_table(resources_md)
         errors += [("RESOURCES", f"resources.md: {msg}") for msg in found]
 
     errors += [("REGISTRY", e) for e in check_registry(registry, persona_files)]

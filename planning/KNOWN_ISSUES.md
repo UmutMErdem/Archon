@@ -2,6 +2,13 @@
 > Bug/issue tracker. Format: KI-NNN | severity | status.
 > KI-001…KI-038 come from the 2026-10-13 full review; all were fixed on branch `fix/review-plan`. IDs KI-024 and KI-028 were not assigned.
 ---
+## KI-041 · Installer recorded user-level installs with a long `../` path
+**Status:** FIXED 2026-12-06 · **Severity:** low
+**Symptom:** `install_resource.py --dest ~/.claude/skills` wrote the location into AGENTS.md as `../../../../../../../../.claude/skills/`. [verified] by the first real user-level install on 2026-12-06.
+**Root cause:** `record()` always used `os.path.relpath(dest, target)`, which climbs out of the target when the destination is elsewhere (and raises `ValueError` across Windows drives).
+**Fix:** `display_dest()` writes the path relative to the target when the destination is inside it, `~/…` when it is under the home folder, and the absolute path otherwise. Tests cover all three cases.
+
+---
 ## KI-040 · PCB guide values in hardware_design were stated more precisely than sources support
 **Status:** FIXED 2026-11-21 · **Severity:** medium
 **Symptom:** A web check of the numeric references added in M-009 found values that were too absolute, outdated, or presented as standard text when they come from one handbook.

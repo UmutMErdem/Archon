@@ -23,6 +23,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 - RFC 7807 replaced by RFC 9457 in `compliance.md`.
 
 ### Fixed
+- `install_resource.py` records installs outside the target as `~/…` or an absolute path instead of a long `../` path (KI-041).
 - `hardware_design.md` values corrected after a web check: PCIe and MIPI D-PHY impedance, ENIG gold, PTH fill, flex bend radius, courtyard, via stubs, Tg margin, I²C capacitance, RS-485 failsafe (KI-040).
 - Placeholder detection no longer flags angle brackets inside inline code.
 

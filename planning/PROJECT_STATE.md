@@ -20,4 +20,4 @@
 
 ## Open items
 - None. All milestones M-001…M-012 are done: [ROADMAP.md](ROADMAP.md)
-- All KI-001…KI-040 and F-01…F-17 are closed: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [OPTIMIZATIONS.md](OPTIMIZATIONS.md)
+- All KI-001…KI-041 and F-01…F-17 are closed: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [OPTIMIZATIONS.md](OPTIMIZATIONS.md)

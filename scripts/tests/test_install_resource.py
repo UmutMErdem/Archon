@@ -137,3 +137,27 @@ def test_cli_errors(tmp_path, capsys):
         ir.main(["R-01"])
     with pytest.raises(SystemExit):
         ir.main(["R-99", "--target", str(tmp_path)])
+
+
+def test_display_dest_inside_target_home_and_elsewhere(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    target = tmp_path / "proj"
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    assert ir.display_dest(str(target / ".claude" / "skills"), str(target)) == ".claude/skills"
+    assert ir.display_dest(str(home / ".claude" / "skills"), str(target)) == "~/.claude/skills"
+    other = tmp_path / "shared" / "skills"
+    assert ir.display_dest(str(other), str(target)) == str(other).replace(os.sep, "/")
+
+
+def test_record_for_user_level_install_has_no_dotdot_path(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    (tmp_path / "proj").mkdir()
+    res = dict(ir.load_resources()["R-03"])
+    ir.record(
+        str(tmp_path / "proj"), res, str(home / ".claude" / "skills"), ["no-ai-slop"], "2026-12-06"
+    )
+    agents = (tmp_path / "proj" / "AGENTS.md").read_text(encoding="utf-8")
+    assert "→ `~/.claude/skills/` (no-ai-slop)" in agents and ".." not in agents

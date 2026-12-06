@@ -133,9 +133,28 @@ def extract_skills(tar_path, sub, dest_dir, fallback_name, force=False):
         return [n for _, n in plan]
 
 
+def display_dest(dest_dir, target_dir):
+    """Path relative to the target when inside it, else `~/...` under home, else absolute."""
+    dest_dir = os.path.abspath(dest_dir)
+    try:
+        rel = os.path.relpath(dest_dir, target_dir)
+    except ValueError:  # different drive on Windows
+        rel = None
+    if rel is not None and rel != os.pardir and not rel.startswith(os.pardir + os.sep):
+        return rel.replace(os.sep, "/")
+    home = os.path.abspath(os.path.expanduser("~"))
+    try:
+        in_home = os.path.commonpath([dest_dir, home]) == home
+    except ValueError:
+        in_home = False
+    if in_home:
+        return "~/" + os.path.relpath(dest_dir, home).replace(os.sep, "/")
+    return dest_dir.replace(os.sep, "/")
+
+
 def record(target_dir, res, dest_dir, names, today):
     path = os.path.join(target_dir, "AGENTS.md")
-    rel = os.path.relpath(dest_dir, target_dir).replace(os.sep, "/")
+    rel = display_dest(dest_dir, target_dir)
     line = (
         f"- {res['id']} {res['name']} @ `{res['ref'][:12]}` → `{rel}/` ({', '.join(names)}); "
         f"risk {res['risk']}; approved by the user at the install prompt, {today}"

@@ -29,6 +29,7 @@ This document is the index for the Archon execution engine. Read each module in 
 | [PERSONA_TEMPLATE.md](PERSONA_TEMPLATE.md) | Blueprint for creating new domain personas |
 | `profiles/*.md` | Tool, vendor, and region bindings for personas (EDA tool, fabricator, sourcing region); loaded in Phase 0 Step 2b |
 | [PROFILE_TEMPLATE.md](PROFILE_TEMPLATE.md) | Blueprint for creating new profiles |
+| [resources.md](resources.md) | Third-party agent resources (skills, plugins, MCP servers, CLIs) with risk and target personas; recommended in Phase 0 Step 2c |
 
 ---
 

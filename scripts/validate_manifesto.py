@@ -20,6 +20,7 @@ from archon_core import (
     README_PATH,
     REPO_ROOT,
     REQUIRED_HEADINGS,
+    RESOURCES_PATH,
     SIGNALS_PATH,
     extract_section,
     iter_interfaces,
@@ -246,6 +247,59 @@ def check_profile(content, persona_files, profile_metas):
             errors.append(f"## Values: row '{name}' has no Source")
         elif not DATE_RE.match(row[chk]):
             errors.append(f"## Values: row '{name}' needs a YYYY-MM-DD Checked date")
+    return errors
+
+
+RESOURCE_COLUMNS = [
+    "id",
+    "resource",
+    "kind",
+    "source",
+    "license",
+    "risk",
+    "applies to",
+    "use",
+    "checked",
+]
+RESOURCE_KINDS = {"skill", "plugin", "mcp", "cli", "app"}
+RESOURCE_RISKS = {"low", "medium", "high"}
+RESOURCE_SCOPES = {"any", "personal"}
+SOURCE_LINK_RE = re.compile(r"^\[[^\]]+\]\((https://[^)\s]+)\)$")
+
+
+def check_resources(content, persona_files):
+    """Registry rows: unique IDs, known kind and risk, https source, real personas, dated check."""
+    rows = _table_rows(extract_section(content, "## Registry") or "")
+    if not rows or [c.lower() for c in rows[0]] != RESOURCE_COLUMNS:
+        return ["## Registry: table header must be " + " | ".join(RESOURCE_COLUMNS)]
+    errors, seen = [], set()
+    for row in rows[1:]:
+        if len(row) != len(RESOURCE_COLUMNS):
+            errors.append(f"row '{row[0]}' has {len(row)} cells, expected {len(RESOURCE_COLUMNS)}")
+            continue
+        rid, _, kind, source, lic, risk, applies, use, checked = row
+        if not re.fullmatch(r"R-\d{2,}", rid) or rid in seen:
+            errors.append(f"row '{rid}': ID must be a unique R-NN")
+        seen.add(rid)
+        if kind not in RESOURCE_KINDS:
+            errors.append(f"{rid}: kind '{kind}' is not one of {', '.join(sorted(RESOURCE_KINDS))}")
+        if not SOURCE_LINK_RE.match(source):
+            errors.append(f"{rid}: Source must be a markdown link to an https URL")
+        if not lic:
+            errors.append(f"{rid}: License is empty (write 'none' if the repository has none)")
+        if risk not in RESOURCE_RISKS:
+            errors.append(f"{rid}: risk '{risk}' is not one of low, medium, high")
+        targets = split_list(applies)
+        scopes = [t for t in targets if t in RESOURCE_SCOPES]
+        if not targets or (scopes and len(targets) > 1):
+            errors.append(f"{rid}: Applies to is 'any', 'personal', or a list of persona files")
+        for t in targets:
+            if t not in RESOURCE_SCOPES and t not in persona_files:
+                errors.append(f"{rid}: Applies to '{t}' does not exist in personas/")
+        if not use:
+            errors.append(f"{rid}: Use is empty")
+        if not DATE_RE.match(checked):
+            errors.append(f"{rid}: Checked must be YYYY-MM-DD")
     return errors
 
 
@@ -480,6 +534,10 @@ def run():
     for pf, content in profile_texts.items():
         found = check_profile(content, persona_files, profile_metas) + check_placeholders(content)
         errors += [("PROFILE", f"profiles/{pf}: {msg}") for msg in found]
+
+    if os.path.exists(RESOURCES_PATH):
+        found = check_resources(read_text(RESOURCES_PATH), persona_files)
+        errors += [("RESOURCES", f"resources.md: {msg}") for msg in found]
 
     errors += [("REGISTRY", e) for e in check_registry(registry, persona_files)]
     errors += [("INTERFACE", e) for e in check_interfaces(contents, registry)]

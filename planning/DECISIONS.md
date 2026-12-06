@@ -1,6 +1,13 @@
 # DECISIONS.md
 > Design/architecture decision log. Newest first.
 ---
+## D-012 · Agent resources registry
+**Date:** 2026-12-06
+**Decision:** New `resources.md` lists third-party agent resources (skills, plugins, MCP servers, CLIs, apps): ID, source, license, risk (low/medium/high), target personas (`any`, `personal`, or persona files), use, and check date. Phase 0 Step 2c recommends at most five matching rows; nothing is installed without the user's explicit approval of each resource, and installs are recorded in the target's AGENTS.md. Rejected candidates stay in a "Not listed" table with the reason. The validator checks the table (category RESOURCES).
+**Rationale:** The user collected tools from social-media posts and wanted Archon to offer them where they help, making it a general controller across domains. Many posts carried wrong repository names or inflated claims, so every row is verified on GitHub and dated, and the risk level makes data flow visible (proxies, background capture, third-party APIs).
+**Impact:** Personas stay tool-neutral; a new resource is one table row. Rows older than 180 days are re-checked before recommending.
+
+---
 ## D-011 · Profiles bind personas to tools, vendors, and regions
 **Date:** 2026-11-21
 **Decision:** New `profiles/` folder. A profile (`type: eda | fab | sourcing`) holds what is specific to one EDA tool, fabricator, or sourcing region: bindings from persona rules to that tool, a Values table where every row has a Source and a Checked date, a procedure, and pitfalls. `extends` lets a regional profile reuse a base (`sourcing_tr.md` → `sourcing_base.md`). Phase 0 Step 2b loads profiles by `applies_to` and `signals`, re-verifies values older than 180 days, and records them in the target's AGENTS.md; `bootstrap_target.py --profile` does the same. The validator checks the contract (category PROFILE).

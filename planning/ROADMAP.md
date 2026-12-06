@@ -83,3 +83,12 @@
 - [x] `PROFILE_TEMPLATE.md`, `profiles/eda_kicad.md`, `fab_jlcpcb.md`, `sourcing_base.md`, `sourcing_tr.md`
 - [x] Phase 0 Step 2b, Source Precedence, AGENTS.md spec, validator PROFILE check, `bootstrap_target.py --profile`, tests
 - [x] `hardware_design.md`: schematic conventions, schematic equivalence, DRC rule tests, independent calculation check, layer connectivity report, release manifest
+
+## M-011 · Agent resources registry
+**Priority:** P2
+**Status:** ~~DONE (2026-12-06)~~
+**Goal:** Let Archon recommend verified third-party agent resources per domain, with risk and an approval gate (D-012).
+**Tasks:**
+- [x] Read 46 saved posts; verify each named repository on GitHub
+- [x] `resources.md`: 40 rows, 10 rejected with reason
+- [x] Phase 0 Step 2c, AGENTS.md spec, validator RESOURCES check, tests

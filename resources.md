@@ -11,6 +11,7 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 3. Read the skill or plugin files before installing; install from a tagged release or a recorded commit, not a moving branch.
 4. **high** risk needs the user to accept the data flow in their own words. A resource that sends code or prompts to a third party is never installed in a project that handles secrets, personal data, or export-controlled material without that acceptance.
 5. Record each installed resource in the target's AGENTS.md: ID, version or commit, date, and who approved it.
+6. Install with `python scripts/install_resource.py R-NN --target <project>`. It asks before each resource (a high-risk one also needs its ID typed back), downloads only the pinned commit, copies skill files, never runs code from the resource, and records the install in the target's AGENTS.md. Resources marked **manual** in the Install Methods table are installed by the user from their README.
 
 **Risk levels**
 
@@ -66,6 +67,53 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 | R-38 | Hermes Agent | app | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | MIT | high | llm_applications.md | Self-improving autonomous agent with chat-app integrations; study it as an agent design, not as a project dependency | 2026-12-06 |
 | R-39 | LifeOS | app | [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS) | MIT | medium | personal | AI-assisted personal life operating system | 2026-12-06 |
 | R-40 | AI Job Search | skill | [ai-job-search-dev/ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) | MIT | medium | personal | Job applications: tailored CV, cover letter, interview practice | 2026-12-06 |
+
+## Install Methods
+
+How `scripts/install_resource.py` installs each resource. **copy**: download the repository at **Ref** and copy every skill folder (a folder with `SKILL.md`) under **Path** into the target project; nothing from the resource is executed. **manual**: the script only shows the README at **Ref**; the user installs it.
+
+| ID | Method | Ref | Path |
+|---|---|---|---|
+| R-01 | copy | c1c8a8c1471069fb0e188eeaff69b8e8db6564a8 | skills/security-audit |
+| R-02 | copy | 7675fe1c59cd0999953a0935c5617185370724e9 | . |
+| R-03 | copy | 000650b156983f5159695b441477f4e63b25dc85 | skills/no-ai-slop |
+| R-04 | copy | cac5dd3efd9edbc241056c5059e0d7cf6da89311 | skills/i-have-adhd |
+| R-05 | copy | 22f0b463e7a5e579904dd6211a520321035526f7 | skills |
+| R-06 | copy | f72828b1963140a33111a18bb3c4c64ebac305bc | skills |
+| R-07 | manual | 2c606141936f1eeef17fa3043a72095b4765b9c2 | - |
+| R-08 | manual | 4adeee6732a12d1540f49a4d50a38ce8c97f9a53 | - |
+| R-09 | manual | 28ca40e4858b33fd711d7765e0ea174e3d1e6f7c | - |
+| R-10 | manual | 669039194fe272fe458c3c112cb6441b6dcc25a2 | - |
+| R-11 | copy | c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4 | plugins/caveman/skills |
+| R-12 | manual | 96c09ae6a5a7aa634de1b239321b738d58c45112 | - |
+| R-13 | manual | d72e56fbbc58373058f89fd8476604e6f1baaefa | - |
+| R-14 | manual | 3f3bb5cf68eac5458d8252f6ffa97c0f0347c825 | - |
+| R-15 | manual | b1887292f0eb8026d74f7c23f32c1ca879291e70 | - |
+| R-16 | manual | fc0f99a5c54e40e60270c4f91c20ebaef03bb924 | - |
+| R-17 | manual | e2861f1d2649df81d4799dcada26b2346401cdc8 | - |
+| R-18 | manual | fcfd78cccd87d1932838bf8bdabe240de10b3226 | - |
+| R-19 | manual | 8215c77901eb6db6aa31aa719483460b0b9cf8a4 | - |
+| R-20 | manual | 2cd632d165458b778557647ad81bd0b3ac93b68e | - |
+| R-21 | manual | d08c33279d2ca2f0e289c2f1c013f68eedfaff94 | - |
+| R-22 | manual | 34f519533bc175d2fe287ab8316b0dd99bb9cc43 | - |
+| R-23 | copy | a91262ac1109051e014662d42ecb0b7bc1f113b1 | . |
+| R-24 | copy | d493a68c765801dc4dd656f023d30534df41f51a | skills/diagram-design |
+| R-25 | copy | 9b553f6f9ae69c4fa6d9cbeccc97f96d4c229d87 | .claude/skills |
+| R-26 | manual | 6b5299e8a83ceffa73d4fc4e148905bb3eeeeb55 | - |
+| R-27 | manual | 1c3292069e5e04b6f206734eaa64464c6fc10cea | - |
+| R-28 | manual | dff6128a7aca57ad2b8655285adeacd00a1b4d5f | - |
+| R-29 | manual | 60e708c9588cdd027f24cd1b6de29abc0c6c3cb0 | - |
+| R-30 | manual | 51c650ae75515583d976dd473fe98d2d296c0f48 | - |
+| R-31 | manual | 9ff5d718b696ff4bd96e7467ece9140168f8034a | - |
+| R-32 | manual | b209a0976b2bf5b1363c537c2505a53c2680316f | - |
+| R-33 | manual | 67c22388ece0ed8a7cdc0ea99120875263459a53 | - |
+| R-34 | manual | ef2ef536f0a22af363c03429333af699f0e643ca | - |
+| R-35 | manual | 738cdaa347236403a112d06f4cd66cab2d19ae61 | - |
+| R-36 | manual | 5cf92330404ea5860077b488557bdce2268e980e | - |
+| R-37 | manual | 257d8763d4ef5d464d998380c044dcf9866b094a | - |
+| R-38 | manual | a58c96e7a24e5a5ef385c6d02932b6885c81e13d | - |
+| R-39 | manual | 94bd8f25a2d4375f7e98be17b3a87acee3691be5 | - |
+| R-40 | manual | 3de60409b24e11a2153086a5a626030ca96ceb2e | - |
 
 ## Not listed
 

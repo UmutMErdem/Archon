@@ -92,3 +92,12 @@
 - [x] Read 46 saved posts; verify each named repository on GitHub
 - [x] `resources.md`: 40 rows, 10 rejected with reason
 - [x] Phase 0 Step 2c, AGENTS.md spec, validator RESOURCES check, tests
+
+## M-012 · Ask-then-install for agent resources
+**Priority:** P2
+**Status:** ~~DONE (2026-12-06)~~
+**Goal:** Anyone who clones Archon can install a recommended resource after confirming it, from a pinned source, without running untrusted code (D-013).
+**Tasks:**
+- [x] Install Methods table: 40 rows pinned to commit SHAs, 10 `copy`, 30 `manual`
+- [x] `scripts/install_resource.py` with per-resource confirmation, high-risk ID check, safe extraction, AGENTS.md record
+- [x] Validator check and tests

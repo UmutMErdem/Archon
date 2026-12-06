@@ -75,6 +75,7 @@ A persona states what to check; a profile binds it to one EDA tool, fabricator, 
 | [scripts/calculate_complexity.py](scripts/calculate_complexity.py) | Report: per-persona completeness score (sections + interfaces + compliance bullets). `--min-score N` turns it into a gate |
 | [scripts/detect_domain.py](scripts/detect_domain.py) | Detector: scores a target workspace against `detection_signals.md` and proposes Tier 1 / Tier 2 personas |
 | [scripts/bootstrap_target.py](scripts/bootstrap_target.py) | Scaffolder: creates the 12 documentation skeletons from `architecture/files_spec.md` in a target project and lists chosen profiles (`--profile`, with their base) in AGENTS.md. Never overwrites existing files unless `--force` |
+| [scripts/install_resource.py](scripts/install_resource.py) | Installer: asks before each resource from `resources.md`, downloads skill files at the pinned commit without running code, and records them in the target's AGENTS.md; `--list [--persona X]` shows the registry |
 | [scripts/create_persona.py](scripts/create_persona.py) | Generator: creates a persona draft from `PERSONA_TEMPLATE.md` and registers it in `detection_signals.md`, `README.md`, and `architecture/00_detection.md` |
 | [scripts/graphify_helper.py](scripts/graphify_helper.py) | Graphify: builds, updates, and queries a codebase knowledge graph. Installs `graphifyy` only with `--install` / `--install-only` |
 | [scripts/archon_core.py](scripts/archon_core.py) | Shared parsing, canonical persona labels, and paths used by every script |

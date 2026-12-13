@@ -20,6 +20,9 @@ KiCad 9 and 10 schematic, PCB, and `kicad-cli` automation. Run `kicad-cli versio
 - **Net classes and custom rules:** Board Setup → Constraints are an absolute floor. In `.kicad_dru` the first line is `(version 1)`, later matching rules win, so order general to specific; use `A.hasNetclass('X')`. A misspelled net class matches nothing without error; check with Inspect → Constraints Resolution. `clearance` applies only between different nets (`physical_clearance` within one net); `hole_to_hole` and `hole_clearance` ignore nets.
 - **DRC and parity:** `kicad-cli pcb drc --schematic-parity --exit-code-violations` after zone refill.
 - **Routing:** KiCad has no built-in autorouter (Freerouting is an external plugin); use the interactive router in highlight-collisions or walkaround mode, and treat DRC as the final check because the router may not apply every custom rule.
+- **Scripted layout:** When a script builds the board through the `pcbnew` Python API, change the script and its inputs, never the `.kicad_pcb`; a hand edit is lost at the next build. Run the build with KiCad closed, first into a scratch folder, and install into the project only after DRC and the DFM checks pass.
+- **Pour and via finish:** Zone corner smoothing "Fillet" with a radius rounds pour corners; check the narrowest neck after the fill. Teardrops (Board Setup → Teardrops) cover vias and plated holes; a pad reached only by its pour gets none, which is expected.
+- **Visual review:** `kicad-cli pcb render --side top` for the assembled look and `kicad-cli pcb export pdf --mode-single -l F.Cu,F.Silkscreen,F.Mask,Edge.Cuts` per side for copper; DRC does not show zigzags, crowded silkscreen, or pours cut by tracks.
 - **Fabrication outputs:** BOM from the schematic (`kicad-cli sch export bom`), not from the PCB; Gerber with X2 and netlist attributes; Excellon with PTH and NPTH in separate files; IPC-D-356 netlist; check zone fills before plotting.
 
 ## Values
@@ -49,4 +52,8 @@ KiCad 9 and 10 schematic, PCB, and `kicad-cli` automation. Run `kicad-cli versio
 - **Old zone fills:** Gerbers plotted without refilling zones ship stale copper; enable "Check zone fills before plotting".
 - **Deleting and re-adding symbols:** changes UUIDs and breaks the PCB footprint link; edit symbols in place and review the "Update PCB from Schematic" preview for unexpected deletions.
 - **Repeated hierarchical sheets:** one sheet file used several times needs unique references after annotation, and a global label inside it shorts the channels together.
+- **Net classes lost on a scripted save:** with KiCad 10.0.8, `pcbnew.SaveBoard()` from Python rewrote the `.kicad_pro` and dropped a net class, so a clearance rule built on that class went silent while DRC stayed clean (a 130 V net ended 0.2 mm from ground). Name safety-relevant nets directly in `.kicad_dru` (`A.NetName == '/COIL_A'`) and run a negative test on every build: fill without the rule and confirm DRC reports errors.
+- **Track ends at a rounded pour corner:** with pour fillets a track ending at the pour edge near a corner may miss the filled copper and show as unconnected. End tracks inside the pour shrunk by the fillet radius, or at a pad.
+- **Scripts and an open KiCad window:** KiCad keeps the board in memory and writes it back on save, so a scripted build made while the editor is open is overwritten or mixed. Check that `kicad` / `pcbnew` is not running before a build.
+- **JLCPCB Tools plugin without its GUI:** given a relative board path, the outputs land in a nested folder and the Gerber zip is empty; pass an absolute path.
 - **Silent rule names:** `A.NetClass == 'X'` can miss nets that carry several net classes in KiCad 9; use `A.hasNetclass('X')`.

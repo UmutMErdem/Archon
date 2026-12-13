@@ -15,6 +15,7 @@ JLCPCB rigid PCB fabrication and SMT assembly, with LCSC as its parts catalog. F
 - **Stack-up and impedance:** Choose a published JLCPCB stack-up code (for example the JLC04161H family for 4 layers, 1.6 mm) and compute widths with the [JLCPCB impedance calculator](https://jlcpcb.com/help/article/User-Guide-to-the-JLCPCB-Impedance-Calculator) for that code. Enter the code's real dielectric thicknesses and Dk into the EDA stack-up; never reuse widths computed for another code.
 - **Fabrication notes:** State the stack-up code, impedance control, finish, via treatment (IPC-4761 type), and any test requirement in the order remarks and in the fabrication drawing; options not selected in the order form are not produced.
 - **Parts selection (Cost & Sourcing Optimization):** For assembled boards prefer parts in the assembler's Basic library (no feeder loading fee), then Preferred Extended, then Extended. Record the LCSC code per BOM line as the price and stock baseline for the sourcing profile.
+- **Assembly stock:** On the order day read the JLC assembly stock of every BOM line for the total quantity of all boards ordered; a short line gets a substitute selected at JLC under the persona's substitute check, or is fitted by hand, and the choice goes into DECISIONS.md with the date. Stock and price figures in project documents are dated snapshots.
 - **Assembly data:** BOM with LCSC codes and CPL (centroid) file from the EDA tool; check rotation and polarity in the order preview, part by part, for polarized parts.
 
 ## Values
@@ -37,4 +38,5 @@ JLCPCB rigid PCB fabrication and SMT assembly, with LCSC as its parts catalog. F
 ## Pitfalls
 - **Fee figures from old forum posts:** the Extended-part fee and Basic library changed over time; use the live quote.
 - **Widths from another stack-up:** a 90 Ω pair computed for one prepreg type misses target on another code with a different dielectric thickness.
+- **Parts with no LCSC code:** a CPL line without a matching BOM line is not placed; list those parts as hand-fitted, and leave DNP parts out of both files.
 - **Silent defaults:** finish, via tenting, and impedance control fall back to the order form's defaults when not selected.

@@ -5,6 +5,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Added
+- PCB layout lessons from a two-board KiCad project (generated layout, owner review, independent review): `hardware_design.md` layout quality metrics, pours / pads / silkscreen rules, four pitfalls (split or necked pours, pinout-only substitutes, decoupling lost in automated placement, redundant ground tracks), independent layout review and generated-layout reproducibility tests; `eda_kicad.md` scripted layout, pour finish and visual review bindings, four pitfalls (net classes lost on a scripted save, track ends at rounded corners, open KiCad window, JLCPCB Tools paths); `fab_jlcpcb.md` order-day assembly stock and parts without an LCSC code.
 - `scripts/install_resource.py` and the Install Methods table in `resources.md`: every resource pinned to a commit; skill resources are installed after a per-resource confirmation without running their code, the rest are manual from the pinned README (D-013).
 - `resources.md`: registry of 40 verified third-party agent resources with risk level and target personas; recommended in Phase 0 Step 2c and installed only with the user's approval; validator category RESOURCES (D-012).
 - `profiles/` with `PROFILE_TEMPLATE.md`: tool, vendor, and region bindings (D-011). Shipped: `eda_kicad.md`, `fab_jlcpcb.md`, `sourcing_base.md` (procedure and procurement workbook), `sourcing_tr.md`. Phase 0 Step 2b loads them; validator category PROFILE; `bootstrap_target.py --profile`.

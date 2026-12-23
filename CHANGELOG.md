@@ -5,6 +5,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Added
+- `resources.md`: R-84 to R-93 (SkillSpector, Turkish Anti-AI Skill, Obsidian Skills, Rust Skills, Go Skills, KubeShark, Compose Performance Skills, Ghidra MCP, FreeCAD Robust MCP, TIA Portal MCP) from a review of the 1000 most viewed skills on a public ranking; three more candidates under "Not listed".
 - `resources.md`: R-78 to R-83 (Academic Research Skills, Arena, Task Observer, Supabase MCP, Unlimited OCR, Frugon) from transcripts of 48 short videos; outdated reasons under "Not listed" corrected.
 - `scripts/find_resource.py`: finds skills for a need among installed skills, `resources.md`, and GitHub; `--inspect` scans a repository without running it (`scripts/skill_scan.py`). Phase 0 Step 2c now has the agent search by itself (D-015).
 - `install_resource.py`: `--agent` and `--scope` for the skill folders of different agents, `--repo` / `--ref` for repositories outside `resources.md` (D-015).

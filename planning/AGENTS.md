@@ -27,6 +27,8 @@ Senior AI-governance and developer-tooling architect. Adversarial on cross-file 
 | [compliance.md](../compliance.md) | Canonical standard IDs |
 | `scripts/find_resource.py`, `skill_scan.py`, `install_resource.py` | Find, inspect, and install agent skills for a need (D-015) |
 | `expertise/*.md` | Checked rules and lessons per persona, written only by `scripts/expertise.py` (D-016) |
+| `scripts/memory.py` | Persistent memory outside this repository: notes in the user's folder, settings in `~/.archon/` (D-017). Never commit either |
+| `scripts/team.py` | Team board in the target project's `.archon/` (git-ignored); Claude model IDs in `MODEL_FAMILIES` need a check when new models appear (D-018) |
 | `scripts/archon_core.py` | Shared parsing, registry loading, label resolution |
 | `scripts/validate_manifesto.py` | Gatekeeper for all of the above |
 

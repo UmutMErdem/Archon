@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 
+import memory
 from archon_core import (
     FILES_SPEC_PATH,
     PERSONAS_DIR,
@@ -238,6 +239,28 @@ def with_bases(names):
     return ordered
 
 
+def ask_memory():
+    """Folder for persistent memory, "no", or "". A refusal is kept, so it is asked only once."""
+    config = memory.load_json(memory.config_path())
+    if config.get("off"):
+        return ""
+    if config.get("dir"):
+        answer = prompt(f"Connect this project to your memory folder {config['dir']}? (y/n): ")
+        return config["dir"] if answer.lower() == "y" else ""
+    return prompt(
+        "Keep persistent memory as Markdown notes? Enter a folder, e.g. one in your Obsidian vault "
+        "(blank: not now, no: never ask again): "
+    ).strip("\"'")
+
+
+def setup_memory(choice, target_dir):
+    if choice.lower() in ("no", "n"):
+        return memory.main(["setup", "--off"])
+    return memory.main(["setup", "--dir", choice]) or memory.main(
+        ["connect", "--target", target_dir]
+    )
+
+
 def interactive_args(files):
     target = prompt("Target project workspace path: ").strip("\"'")
     print("\nAvailable personas:")
@@ -255,7 +278,10 @@ def interactive_args(files):
     supporting = pick("Supporting (Tier 2) persona numbers, comma-separated (blank for none): ")
     graphify = prompt("Set up Graphify? (y/n): ").lower() == "y"
     install = graphify and prompt("Install graphifyy if missing? (y/n): ").lower() == "y"
+    remember = ask_memory()
     argv = ["--target", target]
+    if remember:
+        argv += ["--memory", remember]
     if primary:
         argv += ["--primary", primary[0]]
     for s in supporting:
@@ -289,6 +315,12 @@ def build_parser(files, profile_files=()):
     parser.add_argument(
         "--install-graphify", action="store_true", help="Allow installing graphifyy if missing"
     )
+    parser.add_argument(
+        "--memory",
+        default="",
+        metavar="FOLDER",
+        help="Keep persistent memory in this folder (`no`: never ask on this machine)",
+    )
     parser.add_argument("--force", action="store_true", help="Overwrite existing files")
     return parser
 
@@ -317,7 +349,8 @@ def main(argv=None):
     if len(chosen) > MAX_TIER2:
         parser.error(f"at most {MAX_TIER2} --supporting personas (Tier 2 limit)")
     try:
-        return scaffold(args, target_dir, chosen)
+        failed = scaffold(args, target_dir, chosen)
+        return setup_memory(args.memory, target_dir) or failed if args.memory else failed
     except (OSError, UnicodeError) as e:
         print(f"❌ Stopped: {e}")
         return 1

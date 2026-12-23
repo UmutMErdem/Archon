@@ -1,6 +1,20 @@
 # DECISIONS.md
 > Design/architecture decision log. Newest first.
 ---
+## D-018 · Agent teams are sized by independent work, and levels set authority and model
+**Date:** 2026-12-23
+**Decision:** New Phase 1 (`architecture/09_team.md`) and `scripts/team.py`. A plan lists tasks with owned files, size, risk, and check. The number of tasks that can run side by side decides between solo, pair, team, and department. Levels (junior, mid, senior, lead, director) set what an agent may decide and which model it uses: the main model leads, reviews, and does senior work; for Claude, Sonnet does mid and Haiku junior work.
+**Rationale:** The user asked for ranks, a workflow, and swarm behavior like Antigravity's `/swarm`. From its documentation come the coordinator that does not implement, public briefs, one shared board, and a verifier per two to four workers. Anthropic reports 3–10 times the tokens for multi-agent work and warns against splitting by role (plan, build, test) because context is lost at every handoff, so ranks are not process stages: one agent takes one piece from start to check. Sources: https://antigravity.google/docs/swarm/ and https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them.
+**Impact:** The script starts no agents; the lead uses its own tool, or does the tasks in turn. Ownership is checked in the plan and again at the end, not enforced while agents write. Other model families name their models with `--models`. First use (2026-12-23): four Sonnet workers and one Haiku worker on a web project used about 630,000 tokens; every result was accepted after the lead checked it, and the lead still found 18 broken formulas that no task covered. No comparison with a single agent was made.
+
+---
+## D-017 · Persistent memory is a folder of notes, filled from the project's documents
+**Date:** 2026-12-23
+**Decision:** New Phase 0.9 (`architecture/08_memory.md`) and `scripts/memory.py`. The user picks a folder; each connected project has one Markdown note with a state block and a facts block between markers. The state block is copied from PROJECT_STATE, KNOWN_ISSUES, ROADMAP, and DECISIONS; facts are added one at a time. Optional Claude Code hooks load the note at the start, sync it when the agent stops, and ask at most once an hour for an update of PROJECT_STATE.md if files changed after it.
+**Rationale:** Memory must work for every agent and without a certain app, so it is files and a stdlib script; Obsidian only displays them. Copying from documents instead of summarizing a transcript keeps the documents the one source of truth, costs no tokens, and never sends a conversation anywhere. A hook cannot judge what matters, so it only asks the agent. Rejected: transcript summaries (invented or leaked content), an entry in the repository (notes are personal), and hooks for all projects at once (each project is the user's choice).
+**Impact:** Settings and session times live in `~/.archon/`. Agents without hook support run `load` and `sync` themselves as Phase 0.9 says. The secret filter knows common formats only.
+
+---
 ## D-016 · Personas specialize through evidence, not by rewriting themselves
 **Date:** 2026-12-23
 **Decision:** New Phase 0.8 (`architecture/07_expertise.md`), `scripts/expertise.py`, and `expertise/<persona>.md`. While working, the agent checks the persona rules that decide its output at a primary source and records confirmed, wrong, or unsourced. Lessons start as candidates and become verified with an https primary source or after two separate projects. The persona changes only in an edit the user approved. Tier 2 personas are loaded as Hard Rules, interfaces, and topic titles; the other topics are read when needed.

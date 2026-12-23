@@ -5,7 +5,7 @@ What a session learned must reach the next one, whatever agent runs it. The proj
 ### 1. Connect once
 - Phase 0 Step 5 asks the user once per machine: `setup --dir <folder>` for a folder, `setup --off` for a refusal. Without memory, the Session Handoff in `PROJECT_STATE.md` is enough.
 - `connect --target <project>` gives the project one note. If the user already keeps a note for the project, pass its name with `--note`: the script writes only between its own markers and leaves all other text as it is.
-- `--hooks claude-code` makes loading and syncing automatic by adding two hooks to the project's `.claude/settings.local.json`. Hooks run commands on the user's machine: ask before you add them.
+- `--hooks claude-code` makes loading and syncing automatic by adding two hooks to the project's `.claude/settings.local.json`. Hooks run commands on the user's machine: ask before you add them. If the user installed the automatic start (`scripts/autostart.py install`), these hooks already work in every connected project; leave `--hooks` out.
 
 ### 2. Load at the start, sync at the end
 Without hooks, do this yourself:

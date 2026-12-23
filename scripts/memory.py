@@ -21,6 +21,7 @@ from expertise import project_id
 
 STATE = ("<!-- archon:state:start -->", "<!-- archon:state:end -->")
 FACTS = ("<!-- archon:facts:start -->", "<!-- archon:facts:end -->")
+SCRIPT = os.path.abspath(__file__)
 GENERAL_NOTE = "_general.md"
 DOC_DIRS = ("", "planning")
 DOC_NAMES = {
@@ -381,32 +382,32 @@ def run_hook(event, now, today):
         save_json(path, session)
 
 
-def is_own_hook(hook):
-    words = [str(hook.get("command", "")), *(str(a) for a in hook.get("args") or [])]
-    return any(re.search(r"[\\/]memory\.py$", w) for w in words) and words[-1] == "hook"
-
-
-def set_claude_hooks(target, install):
-    """Add or remove the two hooks in the project's personal, machine-local settings file."""
-    path = os.path.join(target, ".claude", "settings.local.json")
+def write_hooks(path, wanted, install):
+    """Add or remove hooks that run `<script> hook`. `wanted` maps an event to its scripts."""
+    # A linked settings file (dotfiles) stays a link.
+    path = os.path.realpath(path)
     data = load_json(path)
     hooks = data.setdefault("hooks", {})
     if not isinstance(hooks, dict):
         raise NoteError(f"{path}: `hooks` is not an object")
-    for event in ("SessionStart", "Stop"):
+
+    def is_own(hook, names):
+        words = [str(hook.get("command", "")), *(str(a) for a in hook.get("args") or [])]
+        return words[-1] == "hook" and any(re.split(r"[\\/]", w)[-1] in names for w in words)
+
+    for event, scripts in wanted.items():
+        names = {os.path.basename(s) for s in scripts}
         groups = []
         for group in hooks.get(event, []):
-            kept = [h for h in group.get("hooks", []) if not is_own_hook(h)]
+            kept = [h for h in group.get("hooks", []) if not is_own(h, names)]
             if kept or not group.get("hooks"):
                 groups.append({**group, "hooks": kept})
         if install:
-            command = {
-                "type": "command",
-                "command": sys.executable,
-                "args": [os.path.abspath(__file__), "hook"],
-                "timeout": 30,
-            }
-            groups.append({"hooks": [command]})
+            commands = [
+                {"type": "command", "command": sys.executable, "args": [s, "hook"], "timeout": 30}
+                for s in scripts
+            ]
+            groups.append({"hooks": commands})
         if groups:
             hooks[event] = groups
         else:
@@ -416,6 +417,12 @@ def set_claude_hooks(target, install):
     if install or os.path.isfile(path):
         save_json(path, data)
     return path
+
+
+def set_claude_hooks(target, install):
+    """Add or remove the two hooks in the project's personal, machine-local settings file."""
+    path = os.path.join(target, ".claude", "settings.local.json")
+    return write_hooks(path, {"SessionStart": [SCRIPT], "Stop": [SCRIPT]}, install)
 
 
 def cmd_setup(args, _today):

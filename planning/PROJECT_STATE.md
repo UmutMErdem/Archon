@@ -17,10 +17,11 @@
 - `scripts/archon_core.py` is shared by every script; `validate_manifesto.py` enforces all cross-file contracts.
 - `scripts/team.py` runs work with one agent up to a department, sized by independent tasks, with a model per level (D-018).
 - `scripts/memory.py` keeps one note per connected project in a folder the user chose and can sync it through Claude Code hooks (D-017).
+- `scripts/autostart.py` starts Archon in every new Claude Code session through user-level hooks (D-019).
 - `expertise/` holds checked persona rules and lessons; `scripts/expertise.py` is its only writer and also loads personas by tier (D-016).
 - `sync_matrix.py` is the only writer of [CROSS_DOMAIN_MATRIX.md](../CROSS_DOMAIN_MATRIX.md).
 - `bootstrap_target.py`, `detect_domain.py`, `graphify_helper.py` operate on target projects.
 
 ## Open items
-- None. All milestones M-001…M-015 are done: [ROADMAP.md](ROADMAP.md)
+- None. All milestones M-001…M-018 are done: [ROADMAP.md](ROADMAP.md)
 - All KI-001…KI-051 and F-01…F-23 are closed: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [OPTIMIZATIONS.md](OPTIMIZATIONS.md)

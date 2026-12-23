@@ -83,6 +83,7 @@ A persona states what to check; a profile binds it to one EDA tool, fabricator, 
 | [scripts/install_resource.py](scripts/install_resource.py) | Installer: asks before each resource from `resources.md` or a scanned GitHub repository (`--repo`), downloads skill files at the pinned commit without running code, and records them in the target's AGENTS.md; `--agent` picks the folder of Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents; `--list [--persona X]` shows the registry, `--skill <name>` installs single skills of a collection |
 | [scripts/expertise.py](scripts/expertise.py) | Specialization: loads a persona economically for its tier, lists rules to check, and records checks and lessons in `expertise/` |
 | [scripts/memory.py](scripts/memory.py) | Persistent memory: one Markdown note per project in a folder you choose (an Obsidian vault works), with optional automatic hooks for Claude Code |
+| [scripts/autostart.py](scripts/autostart.py) | Automatic start: `install` makes every new Claude Code session of this user begin with Archon; `show` prints the same briefing for other agents |
 | [scripts/team.py](scripts/team.py) | Agent team board: checks a plan, sizes the team, picks level and model per task, writes briefs, enforces review and escalation |
 | [scripts/create_persona.py](scripts/create_persona.py) | Generator: creates a persona draft from `PERSONA_TEMPLATE.md` and registers it in `detection_signals.md`, `README.md`, and `architecture/00_detection.md` |
 | [scripts/graphify_helper.py](scripts/graphify_helper.py) | Graphify: builds, updates, and queries a codebase knowledge graph. Installs `graphifyy` only with `--install` / `--install-only` |
@@ -100,6 +101,19 @@ To integrate Archon into your development workflow, choose one of the two paths 
 > **Dynamic Auto-Detection (Path B)** is recommended for existing codebases where you want the AI agent to analyze the project and build documentation on-the-fly.
 
 Both paths end in the same Phase 0 flow. Which questions the AI asks is decided by Step 3 of [00_detection.md](architecture/00_detection.md#step-3--discovery-questions).
+
+---
+
+### Automatic Start (Every Project)
+Run this once per machine, and the System Prompt below is no longer needed in Claude Code:
+
+```bash
+python scripts/autostart.py install
+```
+
+It adds hooks to your user settings (`~/.claude/settings.json`) and leaves the other settings as they are. Each new session then gets a short briefing with the project's personas, the commands to load them, and the memory state. It writes nothing into your projects and stays silent in folders that are not a single project. `python scripts/autostart.py remove` undoes it. Run `install` again after moving this folder.
+
+For another agent, add a line to its global instruction file: "At the start of a session, run `python <path to Archon>/scripts/autostart.py show --target <project>` and follow the output."
 
 ---
 

@@ -1,6 +1,14 @@
 # DECISIONS.md
 > Design/architecture decision log. Newest first.
 ---
+## D-019 · Automatic start is a user-level hook with a short briefing
+**Date:** 2026-12-23
+**Decision:** `scripts/autostart.py install` adds SessionStart and Stop hooks to the user's Claude Code settings. The SessionStart hook prints at most about 2,000 characters: personas found by file signals, the commands to load them, and where the engine is. The model loads a persona only when the work needs it.
+**Rationale:** The user asked that Archon run by itself in later sessions. A hook runs every time, an instruction file is only advice, and no project file changes. Loading a full persona at every start would cost context in sessions that only ask a question, and hook output is cut at 10,000 characters. The memory hook stays a separate entry because its note may fill that limit. Claude Code runs a handler once when user and project settings both define it (https://code.claude.com/docs/en/hooks), so older per-project hooks may stay.
+**Impact:** The settings hold the absolute path of this folder and of the Python that ran `install`; run it again after moving either. Agents without hooks use `show` from their global instruction file.
+
+---
+
 ## D-018 · Agent teams are sized by independent work, and levels set authority and model
 **Date:** 2026-12-23
 **Decision:** New Phase 1 (`architecture/09_team.md`) and `scripts/team.py`. A plan lists tasks with owned files, size, risk, and check. The number of tasks that can run side by side decides between solo, pair, team, and department. Levels (junior, mid, senior, lead, director) set what an agent may decide and which model it uses: the main model leads, reviews, and does senior work; for Claude, Sonnet does mid and Haiku junior work.

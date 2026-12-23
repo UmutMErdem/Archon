@@ -29,6 +29,7 @@ Senior AI-governance and developer-tooling architect. Adversarial on cross-file 
 | `expertise/*.md` | Checked rules and lessons per persona, written only by `scripts/expertise.py` (D-016) |
 | `scripts/memory.py` | Persistent memory outside this repository: notes in the user's folder, settings in `~/.archon/` (D-017). Never commit either |
 | `scripts/team.py` | Team board in the target project's `.archon/` (git-ignored); Claude model IDs in `MODEL_FAMILIES` need a check when new models appear (D-018) |
+| `scripts/autostart.py` | User-level hooks and session briefing (D-019); keep the briefing short, it is paid for in every session |
 | `scripts/archon_core.py` | Shared parsing, registry loading, label resolution |
 | `scripts/validate_manifesto.py` | Gatekeeper for all of the above |
 

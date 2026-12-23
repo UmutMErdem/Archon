@@ -21,3 +21,8 @@
 | F-15 | Missing feature | Domain detection was LLM-only | IMPLEMENTED 2026-10-14 — `scripts/detect_domain.py` |
 | F-16 | Naming | Completeness column inside the routing table; "tier" overloaded | IMPLEMENTED 2026-10-14 — column removed, "completeness level" in matrix legend |
 | F-17 | CI | Old action majors, single Python, unpinned tools | IMPLEMENTED 2026-10-14 — checkout@v4, setup-python@v5, 3.10 + 3.14 |
+| F-18 | Algorithm | `detect_domain.py` compared every file with 153 patterns | IMPLEMENTED 2026-12-23 — one name index; 20,000 files: 1.55 s → 0.27 s [verified] |
+| F-19 | I/O | One `isfile` per tracked file in git projects | IMPLEMENTED 2026-12-23 — `git diff-files` lists deleted files; 20,000 files: 2.74 s → 0.46 s together with F-18 [verified] |
+| F-20 | Token cost | Phase 0 loaded all of `resources.md` (~9.5k tokens) | IMPLEMENTED 2026-12-23 — Step 2c uses the `find_resource.py` output, ~1k tokens with source, license, and date [estimate] |
+| F-21 | CI | Node 20 actions deprecated, unpinned pip upgrade, no time limit | IMPLEMENTED 2026-12-23 — checkout@v7, setup-python@v7, `timeout-minutes: 15` |
+| F-22 | Reliability | 77 of 420 sampled code changes were not noticed by any test | IMPLEMENTED 2026-12-23 — tests for the important ones (`test_untested_paths.py`); not re-sampled |

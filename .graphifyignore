@@ -7,7 +7,6 @@
 .gitattributes
 .graphifyignore
 LICENSE
-requirements.txt
 
 # Ignore directories
 .github/

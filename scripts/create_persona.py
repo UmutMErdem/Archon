@@ -22,6 +22,7 @@ from archon_core import (
     TEMPLATE_PATH,
     load_registry,
     read_text,
+    resolve_domain_to_persona_file,
     setup_utf8,
     write_text,
 )
@@ -71,8 +72,11 @@ def render_persona(template, domain, role, expertise, interfaces):
 
 
 def register_signals(signals_md, filename, domain, label, signals):
-    if f"`personas/{filename}`" in signals_md:
-        return signals_md, False
+    old = re.search(rf"^\|.*\| `personas/{re.escape(filename)}` \|.*$", signals_md, re.MULTILINE)
+    if old:
+        weak = old.group(0).strip().strip("|").split("|")[-1].strip()
+        row = f"| {signals} | {domain} | `personas/{filename}` | {label} | {weak} |"
+        return signals_md[: old.start()] + row + signals_md[old.end() :], row != old.group(0)
     row = f"| {signals} | {domain} | `personas/{filename}` | {label} | — |"
     return signals_md.rstrip("\n") + "\n" + row + "\n", True
 
@@ -134,17 +138,27 @@ def gather(args):
     return args
 
 
-def validate_args(args, labels):
-    errors = []
+def validate_args(args, registry):
+    errors, labels = [], {row["label"] for row in registry.values()}
     for name in ("domain", "label", "role", "expertise", "signals", "interfaces"):
         if not getattr(args, name):
             errors.append(f"--{name} must not be empty")
+        elif set(getattr(args, name)) & set("|\r\n"):
+            errors.append(f"--{name} must be one line without '|': it becomes a table cell")
+    if "," in (args.label or ""):
+        errors.append("--label must not contain a comma: labels are listed comma-separated")
     if args.filename and not args.filename.endswith(".md"):
         args.filename += ".md"
     if not FILENAME_RE.fullmatch(args.filename or ""):
         errors.append("--filename must match [a-z0-9_]+.md (no paths)")
-    if args.label in labels:
-        errors.append(f"--label '{args.label}' is already used by another persona")
+    owner = resolve_domain_to_persona_file(args.label or "", registry)
+    if owner and owner != args.filename:
+        errors.append(f"--label '{args.label}' is already used by another persona ({owner})")
+    current = registry.get(args.filename)
+    if current and current["label"] != args.label:
+        errors.append(
+            f"--label must stay '{current['label']}': other personas refer to {args.filename} by it"
+        )
     if "`" not in (args.signals or ""):
         errors.append("--signals must contain at least one `backticked` file pattern")
     targets = [t.strip() for t in (args.interfaces or "").split(",") if t.strip()]
@@ -163,15 +177,13 @@ def main(argv=None):
     parser.add_argument("--force", action="store_true", help="Overwrite an existing persona file")
     args = gather(parser.parse_args(argv))
 
-    errors = validate_args(args, {row["label"] for row in load_registry(SIGNALS_PATH).values()})
+    errors = validate_args(args, load_registry(SIGNALS_PATH))
+    target = os.path.join(PERSONAS_DIR, args.filename)
+    if FILENAME_RE.fullmatch(args.filename) and os.path.isfile(target) and not args.force:
+        errors = [f"personas/{args.filename} already exists (use --force to overwrite)"]
     if errors:
         for e in errors:
             print(f"❌ {e}")
-        return 2
-
-    target = os.path.join(PERSONAS_DIR, args.filename)
-    if os.path.exists(target) and not args.force:
-        print(f"❌ personas/{args.filename} already exists (use --force to overwrite)")
         return 2
 
     write_text(

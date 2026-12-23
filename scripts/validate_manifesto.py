@@ -1,6 +1,7 @@
 """Archon manifesto linter. Every finding except persona size is an error (exit 1)."""
 
 import argparse
+import datetime
 import fnmatch
 import os
 import re
@@ -13,6 +14,7 @@ from archon_core import (
     COMPLIANCE_PATH,
     DETECTION_PATH,
     INHERIT_PRIMARY,
+    INTERFACE_RE,
     MATRIX_PATH,
     PERSONAS_DIR,
     PROFILES_DIR,
@@ -32,6 +34,9 @@ from archon_core import (
     section_bullets,
     setup_utf8,
     split_list,
+    strip_code,
+    strip_comments,
+    strip_fences,
     table_rows,
     workspace_paths,
 )
@@ -40,7 +45,7 @@ MIN_PERSONA_LINES = 30
 MAX_PERSONA_LINES = 400
 
 REQUIRED_FRONTMATTER_KEYS = ["domain", "expert_role", "inherits"]
-PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^<>\n]{2,}>")
+PLACEHOLDER_RE = re.compile(r"<(?!https?:|mailto:|[^<>\s]+@)[A-Za-z][^<>\n]{2,}>")
 EXTENSION_GLOB_RE = re.compile(r"\*\.[\w.]+")
 
 
@@ -56,10 +61,8 @@ def split_ids(key):
 
 def canonical_compliance_ids(compliance_md):
     ids = set()
-    for line in compliance_md.splitlines():
-        if not line.startswith("|") or line.startswith("|---"):
-            continue
-        cell = line.split("|")[1].strip()
+    for row in table_rows(compliance_md):
+        cell = row[0]
         if not cell or cell in ("Standard", "Practice"):
             continue
         key = compliance_key(cell)
@@ -77,6 +80,22 @@ def check_compliance_ids(content, ids):
     return errors
 
 
+def check_bullet_shape(content):
+    """A line that is not a well-formed bullet would be skipped by every other check."""
+    errors = []
+    for heading, is_good, shape in (
+        ("## Compliance & Standards", re.compile(r"- \S").match, "- <Standard ID> (...)"),
+        ("## Cross-Domain Interfaces", INTERFACE_RE.match, "- **→ <Label>:** ..."),
+    ):
+        body = strip_comments(strip_fences(extract_section(content, heading) or ""))
+        errors += [
+            f"{heading}: line does not match '{shape}': {line.strip()[:70]}"
+            for line in body.splitlines()
+            if line.strip() and not is_good(line.strip())
+        ]
+    return errors
+
+
 def check_template_integrity(content):
     errors = []
     meta, fm_err = parse_frontmatter(content)
@@ -87,13 +106,20 @@ def check_template_integrity(content):
             errors.append(f"Frontmatter missing required key: '{key}'")
         elif meta[key] in ("", [], {}):
             errors.append(f"Frontmatter key '{key}' is empty")
+    errors += [
+        f"Frontmatter key '{key}' is not allowed, use the body sections"
+        for key in meta
+        if key not in REQUIRED_FRONTMATTER_KEYS
+    ]
+    prose = strip_fences(content)
     for heading in REQUIRED_HEADINGS:
-        if not re.search(r"^" + re.escape(heading), content, re.MULTILINE):
+        end = r"\S" if heading.endswith(" ") else r"[ \t]*$"  # `System Mapping → <title>`
+        if not re.search(r"^" + re.escape(heading) + end, prose, re.MULTILINE):
             errors.append(f"Missing required heading: '{heading.strip()}'")
     return errors
 
 
-def check_inherits(content, persona_files):
+def check_inherits(content, persona_files, own_name=None):
     meta, fm_err = parse_frontmatter(content)
     if fm_err or "inherits" not in meta:
         return []
@@ -106,6 +132,8 @@ def check_inherits(content, persona_files):
     base = inherits["base"]
     if base != INHERIT_PRIMARY and base not in persona_files:
         errors.append(f"inherits.base '{base}' does not exist in personas/")
+    if base == own_name:
+        errors.append("inherits.base points to the persona itself")
     for key in ("base_reason", "overrides"):
         if not inherits.get(key):
             errors.append(f"inherits.{key} is missing or empty")
@@ -114,8 +142,7 @@ def check_inherits(content, persona_files):
 
 def check_placeholders(content):
     # Inline code may legitimately contain angle brackets (`/proc/<pid>/fd`, `<limit>` tags).
-    prose = re.sub(r"`[^`\n]*`", "", content)
-    return [f"Unfilled placeholder '{m}'" for m in PLACEHOLDER_RE.findall(prose)]
+    return [f"Unfilled placeholder '{m}'" for m in PLACEHOLDER_RE.findall(strip_code(content))]
 
 
 SEVERITY = r"→ (critical|high|medium|low)$"
@@ -154,6 +181,10 @@ def check_frontmatter_body_consistency(content):
     if fm_err or not meta:
         return []
     errors = []
+    if not re.search(r"^# .+ Persona[ \t]*$", content, re.MULTILINE):
+        errors.append("Missing title '# <Domain> Persona'")
+    if not re.search(r"## Expert Role\s*>\s*You are an? \*\*.+?\*\*", content):
+        errors.append("## Expert Role must start with '> You are a **<Senior Title>**'")
 
     fm_role = meta.get("expert_role", "")
     body = re.search(r"## Expert Role\s*>\s*You are an? \*\*(.+?)\*\*", content)
@@ -195,7 +226,14 @@ PROFILE_HEADINGS = ["## Scope", "## Bindings", "## Values", "## Procedure", "## 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def check_profile(content, persona_files, profile_metas):
+def is_date(text):
+    try:
+        return bool(DATE_RE.match(text) and datetime.date.fromisoformat(text))
+    except ValueError:
+        return False
+
+
+def check_profile(content, persona_files, profile_metas, own_name=None):
     """Frontmatter, type, targets, base, headings, and a sourced, dated Values table."""
     meta, fm_err = parse_frontmatter(content)
     if fm_err:
@@ -206,11 +244,13 @@ def check_profile(content, persona_files, profile_metas):
     for target in split_list(meta.get("applies_to", "")):
         if target not in persona_files:
             errors.append(f"applies_to '{target}' does not exist in personas/")
-    if meta.get("last_verified") and not DATE_RE.match(str(meta["last_verified"])):
+    if meta.get("last_verified") and not is_date(str(meta["last_verified"])):
         errors.append("last_verified must be YYYY-MM-DD")
     base = meta.get("extends")
     if base:
-        if base not in profile_metas:
+        if base == own_name:
+            errors.append("extends points to the profile itself")
+        elif base not in profile_metas:
             errors.append(f"extends '{base}' does not exist in profiles/")
         elif profile_metas[base].get("type") != meta.get("type"):
             errors.append(f"extends '{base}' has a different type")
@@ -223,12 +263,14 @@ def check_profile(content, persona_files, profile_metas):
     header = [c.lower() for c in rows[0]]
     if "source" not in header or "checked" not in header:
         return errors + ["## Values: table needs Source and Checked columns"]
+    if len(rows) < 2:
+        errors.append("## Values: table has no rows")
     src, chk = header.index("source"), header.index("checked")
     for row in rows[1:]:
         name = row[0] if row else "?"
-        if len(row) <= max(src, chk) or not row[src]:
+        if len(row) <= max(src, chk) or row[src] in ("", "-", "—"):
             errors.append(f"## Values: row '{name}' has no Source")
-        elif not DATE_RE.match(row[chk]):
+        elif not is_date(row[chk]):
             errors.append(f"## Values: row '{name}' needs a YYYY-MM-DD Checked date")
     return errors
 
@@ -260,7 +302,9 @@ def check_resources(content, persona_files):
         if len(row) != len(RESOURCE_COLUMNS):
             errors.append(f"row '{row[0]}' has {len(row)} cells, expected {len(RESOURCE_COLUMNS)}")
             continue
-        rid, _, kind, source, lic, risk, applies, use, checked = row
+        rid, name, kind, source, lic, risk, applies, use, checked = row
+        if not name:
+            errors.append(f"{rid}: Resource is empty")
         if not re.fullmatch(r"R-\d{2,}", rid) or rid in seen:
             errors.append(f"row '{rid}': ID must be a unique R-NN")
         seen.add(rid)
@@ -281,7 +325,7 @@ def check_resources(content, persona_files):
                 errors.append(f"{rid}: Applies to '{t}' does not exist in personas/")
         if not use:
             errors.append(f"{rid}: Use is empty")
-        if not DATE_RE.match(checked):
+        if not is_date(checked):
             errors.append(f"{rid}: Checked must be YYYY-MM-DD")
     return errors
 
@@ -309,7 +353,12 @@ def check_install_table(content):
             errors.append(f"## Install Methods: {rid} method '{method}' is not copy or manual")
         if not SHA_RE.match(ref):
             errors.append(f"## Install Methods: {rid} Ref must be a full 40-character commit SHA")
-        if method == "copy" and (sub in ("", "-") or ".." in sub.split("/") or sub.startswith("/")):
+        if method == "copy" and (
+            sub in ("", "-")
+            or ".." in sub.split("/")
+            or sub.startswith("/")
+            or set(sub) & set("\\:")
+        ):
             errors.append(
                 f"## Install Methods: {rid} copy needs a relative Path inside the repository"
             )
@@ -331,6 +380,14 @@ def check_registry(registry, persona_files):
     errors += [
         f"personas/{f} is not registered in detection_signals.md"
         for f in sorted(on_disk - set(registry))
+    ]
+    listed_rows = re.findall(
+        r"^\|.*\| `personas/([\w.-]+)` \|", read_text(SIGNALS_PATH), re.MULTILINE
+    )
+    errors += [
+        f"detection_signals.md: personas/{f} has {n} rows"
+        for f, n in sorted(Counter(listed_rows).items())
+        if n > 1
     ]
     labels = Counter(row["label"] for row in registry.values())
     errors += [
@@ -449,14 +506,10 @@ def github_slug(heading):
 
 def heading_slugs(md_text):
     slugs, seen = set(), Counter()
-    in_fence = False
-    for line in md_text.splitlines():
-        if line.lstrip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        m = None if in_fence else re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
+    for line in strip_fences(md_text).splitlines():
+        m = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
         if m:
-            base = github_slug(m.group(1))
+            base = github_slug(re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", m.group(1)))
             slugs.add(base if not seen[base] else f"{base}-{seen[base]}")
             seen[base] += 1
     return slugs
@@ -474,30 +527,77 @@ def _display_path(path):
         return path
 
 
+# A link is found by its `](target "title")` part, so its text may be empty, nested, or an image.
+_TARGET = r"(<[^<>\n]*>|(?:[^\s()<>]|\([^\s()]*\))+)"
+_TITLE = r"""(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?"""
+LINK_RES = (
+    re.compile(r"\]\(\s*" + _TARGET + _TITLE + r"\s*\)"),
+    re.compile(r"^ {0,3}\[[^\]\n]+\]:\s*" + _TARGET, re.MULTILINE),
+    re.compile(r"""<(?:a|img)\b[^>]*?\b(?:href|src)=["']([^"']+)["']"""),
+)
+MACHINE_PATH_RE = re.compile(
+    r"(?<![A-Za-z])[A-Za-z]:[\\/]+\w|file:///\w|(?<![\w.~>])/(?:home|Users)/[a-z]"
+)
+TEXT_FILES = (".md", ".py", ".toml", ".yml", ".txt")
+
+
+def link_targets(md):
+    prose = strip_comments(strip_code(md))
+    return [m.strip("<>") for rx in LINK_RES for m in rx.findall(prose)]
+
+
+def exists_exactly(path, base):
+    """True if path exists with this letter case, also on Windows and macOS."""
+    if not os.path.exists(path):
+        return False
+    stop = os.path.commonpath([path, base])
+    while path != stop:
+        path, name = os.path.split(path)
+        if name not in os.listdir(path):
+            return False
+    return True
+
+
+def check_machine_paths(files=None):
+    if files is None:
+        # Tests need such paths as input.
+        files = [
+            os.path.join(REPO_ROOT, f)
+            for f in workspace_paths(REPO_ROOT)[0]
+            if f.endswith(TEXT_FILES) and not f.startswith("scripts/tests/")
+        ]
+    errors = []
+    for path in sorted(files):
+        for n, line in enumerate(read_text(path).splitlines(), 1):
+            if m := MACHINE_PATH_RE.search(line):
+                errors.append(f"{_display_path(path)}:{n}: machine-specific path '{m.group(0)}…'")
+    return errors
+
+
 def check_broken_links(md_files=None):
     errors = []
     md_files = md_files if md_files is not None else _markdown_files()
     slug_cache = {}
     for md_path in sorted(md_files):
         content = read_text(md_path)
-        text = re.sub(r"```.*?```", "", content, flags=re.DOTALL)
-        text = re.sub(r"`[^`\n]*`", "", text)
         rel = _display_path(md_path)
-        for _, url in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", text):
-            if url.startswith(("http://", "https://", "mailto:")):
+        for url in link_targets(content):
+            if re.match(r"(?!file:)[a-z][a-z0-9+.-]+:", url, re.IGNORECASE):
                 continue
-            if url.startswith("file:"):
+            if url.startswith("file:") or re.match(r"[A-Za-z]:", url):
                 errors.append(f"{rel}: machine-specific link '{url}'")
                 continue
             path_part, _, anchor = url.partition("#")
             target = (
-                md_path
+                os.path.abspath(md_path)
                 if not path_part
                 else os.path.normpath(
-                    os.path.join(os.path.dirname(md_path), urllib.parse.unquote(path_part))
+                    os.path.join(
+                        os.path.abspath(os.path.dirname(md_path)), urllib.parse.unquote(path_part)
+                    )
                 )
             )
-            if not os.path.exists(target):
+            if not exists_exactly(target, os.path.abspath(os.path.dirname(md_path))):
                 errors.append(f"{rel}: broken link '{url}'")
                 continue
             if anchor and target.endswith(".md"):
@@ -521,11 +621,12 @@ def run():
     for pf, content in contents.items():
         for category, found in (
             ("TEMPLATE", check_template_integrity(content)),
-            ("INHERITS", check_inherits(content, persona_files)),
+            ("INHERITS", check_inherits(content, persona_files, pf)),
             ("PLACEHOLDER", check_placeholders(content)),
             ("CONSISTENCY", check_frontmatter_body_consistency(content)),
             ("COMPLIANCE", check_compliance_ids(content, compliance_ids)),
             ("DEPTH", check_depth(content)),
+            ("BULLET", check_bullet_shape(content)),
         ):
             errors += [(category, f"personas/{pf}: {msg}") for msg in found]
         warnings += [("SIZE", w) for w in check_persona_size(os.path.join(PERSONAS_DIR, pf))]
@@ -534,7 +635,9 @@ def run():
     profile_texts = {f: read_text(os.path.join(PROFILES_DIR, f)) for f in profile_files}
     profile_metas = {f: parse_frontmatter(t)[0] or {} for f, t in profile_texts.items()}
     for pf, content in profile_texts.items():
-        found = check_profile(content, persona_files, profile_metas) + check_placeholders(content)
+        found = check_profile(content, persona_files, profile_metas, pf) + check_placeholders(
+            content
+        )
         errors += [("PROFILE", f"profiles/{pf}: {msg}") for msg in found]
 
     if os.path.exists(RESOURCES_PATH):
@@ -547,6 +650,7 @@ def run():
     errors += [("SIGNALS", e) for e in check_signal_collisions(registry)]
     errors += [("MATRIX", e) for e in check_matrix_sync()]
     errors += [("LINK", e) for e in check_broken_links()]
+    errors += [("PATH", e) for e in check_machine_paths()]
     return errors, warnings
 
 

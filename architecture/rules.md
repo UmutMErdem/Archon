@@ -12,7 +12,7 @@
 - **Absolute Dates:** Write dates as `YYYY-MM-DD` (add `HH:MM` and the time zone when the order of events matters). Never write "yesterday", "last week", or "recently" in any generated file.
 - **Applicability:** A persona rule or standard that starts with `(if <trigger>)` applies only when the trigger is present in the project. Every rule or standard you mark not applicable needs a one-line reason in ARCHITECTURE.md (e.g. "IEC 60664-1: N/A, no circuit above 60 V DC"). A bare "N/A" is not allowed. If you are unsure whether a trigger is present, treat the rule as applicable. Re-evaluate the verdicts when a component, interface, or requirement changes.
 - **Rule Traceability:** Each KNOWN_ISSUES.md entry that violates a persona Hard Rule or matches a Common Pitfall names it (e.g. "Violates hardware_design Hard Rule: protect every external connector"). Each deviation from a persona rule is recorded in DECISIONS.md with its reason and risk.
-- Flag any security or physical safety issue as CRITICAL in KNOWN_ISSUES.md immediately.
+- Log every security or physical safety issue in KNOWN_ISSUES.md immediately. One that violates a persona Hard Rule or matches a Common Pitfall takes the severity written there; any other is CRITICAL.
 - Do not invent features or components not present in the files.
 - **Clickable Links:** Create clickable markdown links for every referenced file, class, function, or symbol.
 - **Exclusions:** Do not analyze build outputs or external dependencies. Focus on first-party source code and design files.

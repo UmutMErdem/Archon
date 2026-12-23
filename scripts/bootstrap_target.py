@@ -22,9 +22,11 @@ from archon_core import (
     parse_frontmatter,
     read_text,
     setup_utf8,
+    split_list,
     write_text,
 )
 
+MAX_TIER2 = 3
 NOT_FOUND = "_Not found in source yet: fill in during the first Archon analysis._"
 SCAFFOLD_STATUS = "Status: SCAFFOLDED"
 
@@ -48,17 +50,18 @@ def prompt(text):
     return sys.stdin.readline().strip()
 
 
-def archon_version():
+def git_output(folder, *args, fallback):
     try:
-        return subprocess.run(
-            ["git", "describe", "--tags", "--always", "--dirty"],
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        done = subprocess.run(
+            ["git", *args], cwd=folder, capture_output=True, text=True, check=True, encoding="utf-8"
+        )
+        return done.stdout.strip() or fallback
+    except (OSError, UnicodeError, subprocess.CalledProcessError):
+        return fallback
+
+
+def archon_version():
+    return git_output(REPO_ROOT, "describe", "--tags", "--always", "--dirty", fallback="unknown")
 
 
 def parse_files_spec(spec_md):
@@ -98,7 +101,18 @@ def profile_line(meta, version):
     )
 
 
-def render_files(primary, supporting, spec, arch_sections, graphify, version, today, profiles=()):
+def render_files(
+    primary,
+    supporting,
+    spec,
+    arch_sections,
+    graphify,
+    version,
+    today,
+    profiles=(),
+    commit="N/A",
+    branch="N/A",
+):
     files = {}
     for name, bullets in spec.items():
         files[name] = f"# {name}\n\n{spec_block(bullets)}\n"
@@ -124,7 +138,7 @@ def render_files(primary, supporting, spec, arch_sections, graphify, version, to
         f"\n{SCAFFOLD_STATUS}\n\n## Version Snapshot\n\n"
         "| Field | Value |\n|---|---|\n"
         f"| Scaffold date | {today} |\n"
-        "| Git commit | N/A |\n| Branch | N/A |\n"
+        f"| Git commit | {commit} |\n| Branch | {branch} |\n"
         f"| Archon version | `{version}` |\n"
     )
 
@@ -170,15 +184,22 @@ def setup_graphify(target_dir, install, force, report):
         report["written"].append("scripts/graphify_helper.py")
 
     gitignore = os.path.join(target_dir, ".gitignore")
-    existing = read_text(gitignore) if os.path.exists(gitignore) else ""
-    if "graphify-out/" not in existing:
-        sep = "" if not existing or existing.endswith("\n") else "\n"
-        write_text(gitignore, existing + sep + "\n# Graphify Outputs\ngraphify-out/\n")
+    # Bytes, because the project may have saved this file in another encoding.
+    with open(gitignore, "a+b") as f:
+        f.seek(0)
+        existing = f.read()
+        ignored = b"graphify-out/" in existing
+        if not ignored:
+            sep = b"" if not existing or existing.endswith(b"\n") else b"\n"
+            f.write(sep + b"\n# Graphify Outputs\ngraphify-out/\n")
+    if not ignored:
         report["written"].append(".gitignore (graphify-out/ added)")
 
     write_new(os.path.join(target_dir, ".graphifyignore"), GRAPHIFYIGNORE, force, report)
 
-    cmd = [sys.executable, helper_dst, "--path", target_dir, "--build"]
+    # Run Archon's own copy: a file that was already in the target is not ours to execute.
+    helper = os.path.join(REPO_ROOT, "scripts", "graphify_helper.py")
+    cmd = [sys.executable, helper, "--path", target_dir, "--build"]
     if install:
         cmd.append("--install")
     print("Running Graphify initial build...")
@@ -218,7 +239,7 @@ def with_bases(names):
 
 
 def interactive_args(files):
-    target = prompt("Target project workspace path: ")
+    target = prompt("Target project workspace path: ").strip("\"'")
     print("\nAvailable personas:")
     for i, f in enumerate(files, 1):
         print(f"  [{i}] {f}")
@@ -278,16 +299,38 @@ def main(argv=None):
     parser = build_parser(files, list_profile_files())
     if argv is None:
         argv = sys.argv[1:]
-    if "--target" not in argv and not any(a.startswith("--target=") for a in argv):
+    asks_help = "-h" in argv or "--help" in argv
+    if (
+        not asks_help
+        and "--target" not in argv
+        and not any(a.startswith("--target=") for a in argv)
+    ):
         argv = interactive_args(files) + list(argv)
     args = parser.parse_args(argv)
     if not args.target or not args.primary:
         parser.error("--target and --primary are required")
 
     target_dir = os.path.abspath(args.target)
+    if os.path.isfile(target_dir):
+        parser.error(f"--target is a file, not a directory: {target_dir}")
+    chosen = [f for f in dict.fromkeys(args.supporting) if f != args.primary]
+    if len(chosen) > MAX_TIER2:
+        parser.error(f"at most {MAX_TIER2} --supporting personas (Tier 2 limit)")
+    try:
+        return scaffold(args, target_dir, chosen)
+    except (OSError, UnicodeError) as e:
+        print(f"❌ Stopped: {e}")
+        return 1
+
+
+def scaffold(args, target_dir, chosen):
     os.makedirs(target_dir, exist_ok=True)
     primary = load_persona(args.primary)
-    supporting = [load_persona(f) for f in args.supporting if f != args.primary]
+    supporting = [load_persona(f) for f in chosen]
+    profiles = with_bases(args.profile)
+    for p in profiles:
+        if not set(split_list(p.get("applies_to", ""))) & {args.primary, *chosen}:
+            print(f"ℹ️  {p['file']} applies to {p.get('applies_to')}, which is not loaded")
 
     spec, arch_sections = parse_files_spec(read_text(FILES_SPEC_PATH))
     rendered = render_files(
@@ -298,7 +341,9 @@ def main(argv=None):
         args.graphify,
         archon_version(),
         datetime.date.today().isoformat(),
-        with_bases(args.profile),
+        profiles,
+        git_output(target_dir, "rev-parse", "--short", "HEAD", fallback="N/A"),
+        git_output(target_dir, "branch", "--show-current", fallback="N/A"),
     )
 
     report = {"written": [], "skipped": [], "failed": []}

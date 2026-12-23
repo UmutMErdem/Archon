@@ -6,7 +6,7 @@
 |---|---|
 | Version | v0.1.0 (tagged 2026-10-14) |
 | Platform | Markdown manifesto + Python 3.10–3.14 scripts (stdlib runtime) |
-| Build status | ✅ black, ruff, pytest (~96 % coverage), `sync_matrix.py --check`, `validate_manifesto.py` |
+| Build status | ✅ black, ruff, pytest (~97 % coverage), `sync_matrix.py --check`, `validate_manifesto.py` |
 
 ## Architecture
 - AI agents read [architecture.md](../architecture.md) → `architecture/00_detection.md` … `rules.md`, then load personas.
@@ -20,4 +20,4 @@
 
 ## Open items
 - None. All milestones M-001…M-014 are done: [ROADMAP.md](ROADMAP.md)
-- All KI-001…KI-043 and F-01…F-17 are closed: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [OPTIMIZATIONS.md](OPTIMIZATIONS.md)
+- All KI-001…KI-050 and F-01…F-22 are closed: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [OPTIMIZATIONS.md](OPTIMIZATIONS.md)

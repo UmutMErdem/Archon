@@ -9,33 +9,49 @@ repository found with find_resource.py, after a static scan. Resources with meth
 
 import argparse
 import datetime
+import http.client
 import os
+import posixpath
 import re
 import shutil
+import stat
 import sys
 import tarfile
 import tempfile
 import urllib.request
+import zlib
 
 from archon_core import (
     AGENT_SKILL_DIRS,
     RESOURCES_PATH,
     extract_section,
+    is_link,
     read_text,
     setup_utf8,
     split_list,
     table_rows,
     write_text,
 )
-from skill_scan import format_scan, highest_risk, read_loose, scan_skill
+from skill_scan import format_scan, highest_risk, plain, read_loose, scan_skill
 
 TARBALL_URL = "https://codeload.github.com/{repo}/tar.gz/{ref}"
 README_URL = "https://github.com/{repo}/blob/{ref}/README.md"
 REPO_RE = re.compile(r"\(https://github\.com/([^/)\s]+/[^/)\s]+)\)")
 REPO_NAME_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+LICENSE_NAMES = ("LICENSE", "LICENCE", "COPYING")
 AGENTS_HEADING = "## Installed Agent Resources"
 MAX_DOWNLOAD = 200 * 1024 * 1024
+MAX_UNPACKED = 1024 * 1024 * 1024
+# What a refused, broken, or malicious download can raise.
+FETCH_ERRORS = (
+    OSError,
+    ValueError,
+    EOFError,
+    zlib.error,
+    tarfile.TarError,
+    http.client.HTTPException,
+)
 EXTRACT_KW = {"filter": "data"} if hasattr(tarfile, "data_filter") else {}
 
 
@@ -55,6 +71,7 @@ def load_resources(path=RESOURCES_PATH):
             "risk": risk,
             "applies": split_list(applies),
             "use": use,
+            "checked": checked,
         }
     for rid, method, ref, sub in table_rows(extract_section(content, "## Install Methods") or "")[
         1:
@@ -99,7 +116,11 @@ def download(repo, ref, dest_file):
 
 
 def _safe_members(tar):
-    for m in tar.getmembers():
+    total = 0
+    for m in tar:
+        total += m.size
+        if total > MAX_UNPACKED:
+            raise ValueError("archive unpacks to more than 1 GB")
         parts = m.name.replace("\\", "/").split("/")
         if m.name.startswith(("/", "\\")) or ".." in parts or ":" in parts[0]:
             raise ValueError(f"unsafe path in archive: {m.name}")
@@ -108,15 +129,28 @@ def _safe_members(tar):
         yield m
 
 
-def unpack(tar_path, dest):
-    """Extract safe members into dest and return the repository's root folder."""
+def unpack(tar_path, dest, sub="."):
+    """Extract `sub` and the license files into dest and return the repository's root folder.
+
+    The rest stays packed: one file name that Windows does not allow, somewhere else in the
+    repository, must not stop the install.
+    """
+    sub, tops = posixpath.normpath(sub.replace("\\", "/")), set()
     with tarfile.open(tar_path, "r:gz") as tar:
         for m in _safe_members(tar):
+            top, _, rel = m.name.partition("/")
+            tops.add(top)
+            is_license = "/" not in rel and rel.upper().startswith(LICENSE_NAMES)
+            if sub != "." and not is_license and rel != sub and not rel.startswith(sub + "/"):
+                continue
+            if ":" in rel:  # would write a hidden alternate stream on Windows
+                raise ValueError(f"unsafe path in archive: {m.name}")
             tar.extract(m, dest, **EXTRACT_KW)
-    tops = os.listdir(dest)
     if len(tops) != 1:
         raise ValueError("unexpected archive layout")
-    return os.path.join(dest, tops[0])
+    root = os.path.join(dest, tops.pop())
+    os.makedirs(root, exist_ok=True)
+    return root
 
 
 def find_skills(root, sub, fallback_name, only=None):
@@ -135,26 +169,60 @@ def find_skills(root, sub, fallback_name, only=None):
         if missing:
             raise ValueError(f"no such skill under '{sub}': {', '.join(missing)}")
         plan = [(s, n) for s, n in plan if n in only]
-    names = [n for _, n in plan]
-    double = sorted({n for n in names if names.count(n) > 1})
+    names = [n.casefold() for _, n in plan]  # Windows and macOS fold `Review` into `review`
+    double = sorted({n for _, n in plan if names.count(n.casefold()) > 1})
     if double:
-        where = [os.path.relpath(s, root).replace(os.sep, "/") for s, n in plan if n == double[0]]
+        same = [s for s, n in plan if n.casefold() == double[0].casefold()]
+        where = [os.path.relpath(s, root).replace(os.sep, "/") for s in same]
         raise ValueError(f"several copies of '{double[0]}', choose one with --path: {where}")
     return plan
+
+
+def remove_tree(path):
+    """Remove a folder, including read-only files, which Windows refuses to delete."""
+    for root, dirs, files in os.walk(path):
+        dirs[:] = [d for d in dirs if not is_link(os.path.join(root, d))]
+        for name in files:
+            if not is_link(os.path.join(root, name)):
+                os.chmod(os.path.join(root, name), stat.S_IRUSR | stat.S_IWUSR)
+    shutil.rmtree(path)
+
+
+def swap_in(plan, dest_dir):
+    """Copy every skill beside its target first, then swap them in; undo all if one fails."""
+    staging = tempfile.mkdtemp(prefix=".archon-", dir=dest_dir)
+    new, old = os.path.join(staging, "new"), os.path.join(staging, "old")
+    os.mkdir(old)
+    moved = []
+    try:
+        for src, name in plan:
+            ignore = shutil.ignore_patterns(".git*")
+            shutil.copytree(src, os.path.join(new, name), ignore=ignore)
+        try:
+            for _, name in plan:
+                target = os.path.join(dest_dir, name)
+                if os.path.exists(target):
+                    os.replace(target, os.path.join(old, name))
+                    moved.append((os.path.join(old, name), target))
+                os.replace(os.path.join(new, name), target)
+                moved.append((target, os.path.join(new, name)))
+        except OSError:
+            for now, before in reversed(moved):
+                os.replace(now, before)
+            raise
+    finally:
+        remove_tree(staging)
 
 
 def extract_skills(tar_path, sub, dest_dir, fallback_name, force=False, only=None):
     """Copy the skill folders under `sub` into dest_dir. Returns installed names."""
     with tempfile.TemporaryDirectory() as tmp:
-        plan = find_skills(unpack(tar_path, tmp), sub, fallback_name, only)
+        plan = find_skills(unpack(tar_path, tmp, sub), sub, fallback_name, only)
         clashes = [n for _, n in plan if os.path.exists(os.path.join(dest_dir, n))]
         if clashes and not force:
             raise FileExistsError(f"already installed: {', '.join(clashes)} (use --force)")
         os.makedirs(dest_dir, exist_ok=True)
-        for src, name in plan:
-            target = os.path.join(dest_dir, name)
-            shutil.rmtree(target, ignore_errors=True)
-            shutil.copytree(src, target, ignore=shutil.ignore_patterns(".git*"), symlinks=False)
+        swap_in(plan, dest_dir)
         return [n for _, n in plan]
 
 
@@ -177,17 +245,32 @@ def display_dest(dest_dir, target_dir):
     return dest_dir.replace(os.sep, "/")
 
 
-def record(target_dir, res, dest_dir, names, today):
+def read_agents(target_dir):
     path = os.path.join(target_dir, "AGENTS.md")
+    try:
+        return read_text(path) if os.path.exists(path) else "# AGENTS.md\n"
+    except UnicodeDecodeError as e:
+        raise ValueError(f"{path} is not UTF-8, so the install could not be recorded") from e
+
+
+def record(target_dir, res, dest_dir, names, today):
     rel = display_dest(dest_dir, target_dir)
     line = (
         f"- {res['id']} {res['name']} @ `{res['ref'][:12]}` → `{rel}/` ({', '.join(names)}); "
         f"risk {res['risk']}; approved by the user at the install prompt, {today}"
     )
-    content = read_text(path) if os.path.exists(path) else "# AGENTS.md\n"
-    if AGENTS_HEADING not in content:
+    content = read_agents(target_dir)
+    heading = re.search(rf"^{re.escape(AGENTS_HEADING)}[ \t]*$", content, re.MULTILINE)
+    if not heading:
         content = content.rstrip("\n") + f"\n\n{AGENTS_HEADING}\n"
-    write_text(path, content.rstrip("\n") + "\n" + line + "\n")
+        end = len(content)
+    else:
+        following = re.compile(r"^#{1,2} ", re.MULTILINE).search(content, heading.end())
+        end = following.start() if following else len(content)
+    rest = f"\n{content[end:]}" if content[end:] else ""
+    write_text(
+        os.path.join(target_dir, "AGENTS.md"), content[:end].rstrip("\n") + f"\n{line}\n{rest}"
+    )
 
 
 def print_list(resources, persona=None):
@@ -206,15 +289,15 @@ def skill_dir(agent, scope, target):
 def scan_unreviewed(res, tar_path, only):
     """Print what a repository outside resources.md contains and set its risk and license."""
     with tempfile.TemporaryDirectory() as tmp:
-        root = unpack(tar_path, tmp)
+        root = unpack(tar_path, tmp, res["path"])
         plan = find_skills(root, res["path"], res["repo"].split("/")[1], only)
         scans = [(name, scan_skill(folder)) for folder, name in plan]
-        files = [f for f in os.listdir(root) if f.upper().startswith(("LICENSE", "COPYING"))]
+        files = [f for f in os.listdir(root) if f.upper().startswith(LICENSE_NAMES)]
         first = ""
         if files and os.path.isfile(os.path.join(root, files[0])):
             first = read_loose(os.path.join(root, files[0])).strip().split("\n")[0].strip()
-        res["license"] = first[:60] or "none found (all rights reserved)"
-        res["risk"] = highest_risk([s["risk"] for _, s in scans])
+        res["license"] = plain(first[:60]) or "none found (all rights reserved)"
+        res["risk"] = highest_risk([res["known_risk"], *(s["risk"] for _, s in scans)])
     print("\n" + describe(res))
     print("  Not reviewed by Archon. Static scan:")
     for name, scan in scans:
@@ -238,6 +321,9 @@ def install(res, args, ask, fetch=download, today=None):
     with tempfile.TemporaryDirectory() as tmp:
         tar_path = os.path.join(tmp, "repo.tar.gz")
         try:
+            read_agents(
+                args.target
+            )  # before copying: an install that cannot be recorded is refused
             fetch(res["repo"], res["ref"], tar_path)
             if not reviewed:
                 scan_unreviewed(res, tar_path, args.skill)
@@ -247,7 +333,7 @@ def install(res, args, ask, fetch=download, today=None):
             names = extract_skills(
                 tar_path, res["path"], dest, res["repo"].split("/")[1], args.force, args.skill
             )
-        except (OSError, ValueError, tarfile.TarError) as e:
+        except FETCH_ERRORS as e:
             print(f"  ❌ Not installed: {e}")
             return "failed"
     record(args.target, res, dest, names, today or datetime.date.today().isoformat())
@@ -289,7 +375,10 @@ def main(argv=None, ask=input, fetch=download):
         if not REPO_NAME_RE.match(args.repo) or not SHA_RE.match(args.ref or ""):
             parser.error("--repo needs owner/name and --ref a full 40-character commit SHA")
         res = {"id": args.repo, "name": "(unlisted)", "kind": "skill", "use": "see the scan below"}
-        chosen = [dict(res, repo=args.repo, ref=args.ref, path=args.path)]
+        listed = [r for r in resources.values() if r["repo"].lower() == args.repo.lower()]
+        known_risk = highest_risk(["low", *(r["risk"] for r in listed)])
+        res.update(repo=args.repo, ref=args.ref, path=args.path, known_risk=known_risk)
+        chosen = [res]
     else:
         if args.skill and len(set(args.ids)) != 1:
             parser.error("--skill needs exactly one resource ID")
@@ -300,6 +389,8 @@ def main(argv=None, ask=input, fetch=download):
     if not (args.dest or args.agent) and any(r.get("method") != "manual" for r in chosen):
         parser.error("--agent (or --dest) is required: agents read different skill folders")
     args.target = os.path.abspath(args.target)
+    if not os.path.isdir(args.target):
+        parser.error(f"not a directory: {args.target}")
     results = [install(r, args, ask, fetch) for r in chosen]
     return 1 if "failed" in results else 0
 

@@ -2,6 +2,52 @@
 > Bug/issue tracker. Format: KI-NNN | severity | status.
 > KI-001…KI-038 come from the 2026-10-13 full review; all were fixed on branch `fix/review-plan`. IDs KI-024 and KI-028 were not assigned.
 ---
+## KI-050 · Tests could reach the user's real home folder
+**Status:** FIXED 2026-12-23 · **Severity:** medium
+**Symptom:** Two fake test skills (`alpha`, `beta`) appeared in the real `~/.claude/skills` during the audit. [verified] The likely source is a mutated installer run by the test-quality check. [hypothesis]
+**Root cause:** Tests relied on the code under test to choose a temporary folder.
+**Fix:** An automatic fixture points `HOME` and `USERPROFILE` at a temporary folder for every test. The two folders were deleted.
+
+---
+## KI-049 · Phase 0 instructions contradicted each other
+**Status:** FIXED 2026-12-23 · **Severity:** medium
+**Symptom:** A project with source files and a README but no PROJECT_STATE.md matched no branch in Step 3; a scaffolded empty project matched two; Tier 2 discovery questions were both skipped and asked; every security issue was CRITICAL although some persona rules set `high`.
+**Root cause:** The branches were written per example, not as a complete case list.
+**Fix:** Branches depend on source files plus PROJECT_STATE.md / AGENTS.md; discovery questions are Tier 1 only; a finding that matches a persona rule takes that rule's severity, other security and safety findings are CRITICAL.
+
+---
+## KI-048 · Validator accepted broken content and rejected correct content
+**Status:** FIXED 2026-12-23 · **Severity:** high
+**Symptom:** Dead links with a title, `<…>` target, reference, image, or nested brackets passed; malformed interface and compliance bullets were skipped silently; headings with a suffix or inside a code block counted; machine-specific paths outside links were not seen; impossible dates passed. Links in `~~~` or four-backtick blocks and in comments were reported although correct. [verified] with 117 deliberate defects.
+**Root cause:** Single regular expressions stood in for markdown structure, and lines that did not match were ignored instead of reported.
+**Fix:** Shared `strip_fences` / `strip_code` / `table_rows`; new checks BULLET and PATH; exact letter case for link targets on every system. Not covered on purpose: indented code blocks and generics such as `Vec<String>` outside backticks.
+
+---
+## KI-047 · create_persona.py could write a broken registry
+**Status:** FIXED 2026-12-23 · **Severity:** medium
+**Symptom:** `|`, a comma, or a line break in a value broke the tables; `--force` refused the persona's own label and left the old signals; piped non-ASCII input was stored as mojibake on Windows.
+**Fix:** Values are checked before anything is written; `--force` updates the row and keeps the label; `setup_utf8` also sets standard input.
+
+---
+## KI-046 · Bootstrap executed a file from the target project
+**Status:** FIXED 2026-12-23 · **Severity:** high
+**Symptom:** With `--graphify`, an existing `scripts/graphify_helper.py` in the target was kept and then executed. `--help` started the prompts; a `.gitignore` that is not UTF-8 caused a crash after files were written; the hook option called a Graphify flag that does not exist.
+**Fix:** Archon runs its own copy; `.gitignore` is handled as bytes; input is checked before writing; hooks use `graphify hook install` in the target.
+
+---
+## KI-045 · Domain detection missed or misread common projects
+**Status:** FIXED 2026-12-23 · **Severity:** medium
+**Symptom:** STM32Cube projects were robotics (`CMakeLists.txt`), `setup.cfg` was networking, `*.xcodeproj` never matched because it is a folder, `PART.STEP` and `openapi.yml` were not seen, links and junctions were followed, and a folder ignored by a parent repository had no signals.
+**Fix:** `detection_signals.md` and `detect_domain.py`. On 39 sample projects the right Tier 1 rises from 24 to 31. [verified] The other 8 need file contents (Django, PyTorch, RAG, MATLAB, V language) or are close calls for the agent or user (Go API with Docker, Flutter, vendored Verilog).
+
+---
+## KI-044 · Installer and scanner gaps
+**Status:** FIXED 2026-12-23 · **Severity:** critical
+**Symptom:** The scan missed executable code in unlisted extensions, UTF-16 files, very large files, and several download-to-shell forms, and could rate hidden instructions below high; terminal control characters in third-party text reached the approval prompt; a failed `--force` install could leave a skill half replaced; a network or archive error ended in a traceback.
+**Root cause:** The scan used short lists and assumed UTF-8; the copy wrote straight into the final folder.
+**Fix:** Wider rules with `HIGH_RISK`, cleaned output, staging folder with rollback, limits on unpacked size, highest of registry and scan risk for `--repo`. The scan still cannot prove a skill safe (D-015). Covered by `test_install_hardening.py`. [verified]
+
+---
 ## KI-043 · Installer assumed Claude Code and could overwrite one skill copy with another
 **Status:** FIXED 2026-12-23 · **Severity:** medium
 **Symptom:** `install_resource.py` copied to `.claude/skills` unless `--dest` was given, so Codex, Cursor, Gemini CLI, and others never saw the skill. In repositories that ship one copy of a skill per agent (e.g. `pbakaus/impeccable`), copies with the same name replaced each other and the last one won.

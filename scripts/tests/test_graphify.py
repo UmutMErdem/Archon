@@ -77,10 +77,15 @@ def test_install_only(mock_which, mock_install):
 def test_path_only_builds(mock_which, mock_run, tmp_path):
     mock_which.side_effect = which("graphify")
     assert gh.main(["--path", str(tmp_path)]) == 0
-    mock_run.assert_any_call(["graphify", str(tmp_path)], check=True, capture_output=False)
+    mock_run.assert_any_call(
+        ["graphify", str(tmp_path)], check=True, capture_output=False, cwd=None
+    )
     graph_json = os.path.join(str(tmp_path), "graphify-out", "graph.json")
     mock_run.assert_any_call(
-        ["graphify", "export", "svg", "--graph", graph_json], check=True, capture_output=False
+        ["graphify", "export", "svg", "--graph", graph_json],
+        check=True,
+        capture_output=False,
+        cwd=None,
     )
 
 
@@ -90,7 +95,7 @@ def test_update_flag(mock_which, mock_run, tmp_path):
     mock_which.side_effect = which("graphify")
     assert gh.main(["--path", str(tmp_path), "--update"]) == 0
     mock_run.assert_any_call(
-        ["graphify", str(tmp_path), "--update"], check=True, capture_output=False
+        ["graphify", str(tmp_path), "--update"], check=True, capture_output=False, cwd=None
     )
 
 
@@ -136,5 +141,7 @@ def test_query_failure_returns_1(mock_which, mock_run, tmp_path):
 def test_hooks_exit_code(mock_which, mock_run, tmp_path):
     mock_which.side_effect = which("graphify")
     assert gh.main(["--path", str(tmp_path), "--hooks"]) == 0
+    assert mock_run.call_args[0][0] == ["graphify", "hook", "install"]
+    assert mock_run.call_args[1]["cwd"] == str(tmp_path)
     mock_run.side_effect = subprocess.CalledProcessError(1, "hooks")
     assert gh.main(["--path", str(tmp_path), "--hooks"]) == 1

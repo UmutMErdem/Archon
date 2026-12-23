@@ -2,6 +2,7 @@
 
 import contextlib
 import fnmatch
+import io
 import os
 import re
 import subprocess
@@ -52,6 +53,13 @@ SKIP_DIRS = {
     ".pio",
     ".pioenvs",
     ".piolibdeps",
+    ".gradle",
+    ".mypy_cache",
+    ".next",
+    ".terraform",
+    ".tox",
+    "Pods",
+    "vendor",
 }
 # Matched against a directory name or its last two path parts.
 SKIP_DIR_GLOBS = ("cmake-build-*", ".vscode/ipch")
@@ -86,10 +94,25 @@ def setup_utf8():
     for stream in (sys.stdout, sys.stderr):
         with contextlib.suppress(AttributeError):
             stream.reconfigure(encoding="utf-8")
+    # A pipe would be read in the Windows code page and store `Ağ` as `AÄŸ`. A console is
+    # already Unicode. PowerShell may put a byte order mark first, hence `-sig`.
+    with contextlib.suppress(AttributeError, io.UnsupportedOperation, ValueError):
+        if not sys.stdin.isatty():
+            sys.stdin.reconfigure(encoding="utf-8-sig")
+
+
+def is_link(path):
+    """Symbolic link or Windows junction (os.path.isjunction needs Python 3.12)."""
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    mount_point = 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT
+    return os.path.islink(path) or getattr(info, "st_reparse_tag", 0) == mount_point
 
 
 def read_text(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         return f.read()
 
 
@@ -115,18 +138,29 @@ def is_skipped_path(rel_path):
 
 
 def _git_files(root):
-    """Tracked and untracked, not-ignored files under root, or None outside a git work tree."""
+    """Tracked and untracked, not-ignored files under root, or None if git cannot list them."""
+
+    def listing(*args):
+        done = subprocess.run(["git", *args, "-z"], cwd=root, capture_output=True, check=True)
+        return [e for e in done.stdout.decode("utf-8", errors="replace").split("\0") if e]
+
     try:
-        out = subprocess.run(
-            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-            cwd=root,
-            capture_output=True,
-            check=True,
-        ).stdout
+        entries = listing("ls-files", "-t", "--cached", "--others", "--exclude-standard")
+        tagged = [(e[0], e[2:]) for e in entries]
+        if not tagged:  # empty, or a folder that a parent repository ignores
+            ignored = subprocess.run(
+                ["git", "check-ignore", "-q", "."], cwd=root, capture_output=True, check=False
+            )
+            return None if ignored.returncode == 0 else []
+        # One stat per file from Python, or `ls-files --deleted`, takes over a second at 20k files.
+        gone = set(listing("diff-files", "--diff-filter=D", "--name-only", "--relative"))
     except (OSError, subprocess.CalledProcessError):
         return None
-    paths = out.decode("utf-8", errors="replace").split("\0")
-    return [p for p in paths if p and os.path.isfile(os.path.join(root, p))]
+    gone |= {p for tag, p in tagged if tag == "S"}  # left out by a sparse checkout
+    paths = [p for p in dict.fromkeys(p for _, p in tagged) if p not in gone and p[-1] != "/"]
+    if ".gitmodules" in paths:
+        paths = [p for p in paths if not os.path.isdir(os.path.join(root, p))]
+    return paths
 
 
 def workspace_paths(root):
@@ -134,7 +168,8 @@ def workspace_paths(root):
 
     Inside a git work tree the listing comes from `git ls-files`, so every `.gitignore`
     (nested ones and negations included) applies. Elsewhere it walks the tree and only
-    SKIP_DIRS / SKIP_DIR_GLOBS apply. Directory paths end with `/`.
+    SKIP_DIRS / SKIP_DIR_GLOBS apply. Directory paths end with `/`. Links and git submodules
+    are not entered: they mostly hold other projects.
     """
     files = _git_files(root)
     if files is None:
@@ -142,7 +177,11 @@ def workspace_paths(root):
         for current, subdirs, names in os.walk(root):
             rel = os.path.relpath(current, root).replace(os.sep, "/")
             rel = "" if rel == "." else rel + "/"
-            subdirs[:] = [d for d in subdirs if not is_skipped_path(rel + d)]
+            subdirs[:] = [
+                d
+                for d in subdirs
+                if not is_skipped_path(rel + d) and not is_link(os.path.join(current, d))
+            ]
             dirs.update(rel + d + "/" for d in subdirs)
             files += [rel + n for n in names]
         return files, sorted(dirs)
@@ -175,9 +214,10 @@ def _parse_scalar(value):
 
 def parse_frontmatter(content):
     """Return (metadata, error). One level of nesting is supported (e.g. `inherits:`)."""
-    if not content.lstrip().startswith("---"):
+    # Only whole `---` lines are markers: a value such as `domain: "A --- B"` is not.
+    parts = re.split(r"^---[ \t]*$", content.lstrip(), maxsplit=2, flags=re.MULTILINE)
+    if parts[0] or len(parts) < 2:
         return None, "Missing frontmatter start marker '---'"
-    parts = content.lstrip().split("---", 2)
     if len(parts) < 3:
         return None, "Missing frontmatter end marker '---'"
 
@@ -201,6 +241,30 @@ def parse_frontmatter(content):
     return meta, None
 
 
+def strip_fences(md):
+    """Markdown without fenced code blocks. A fence closes with the same character, as long or longer."""
+    out, fence = [], ""
+    for line in md.splitlines():
+        m = re.match(r"^[ \t]*(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if m and m.group(1).startswith(fence) and not m.group(2).strip():
+                fence = ""
+        elif m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            fence = m.group(1)
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def strip_code(md):
+    """Markdown prose: no fenced blocks and no inline code of any backtick length."""
+    return re.sub(r"(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)", "", strip_fences(md))
+
+
+def strip_comments(md):
+    return re.sub(r"<!--.*?-->", "", md, flags=re.DOTALL)
+
+
 def extract_section(content, heading):
     """Body of a heading, up to the next heading of the same or a higher level, or EOF."""
     level = len(heading) - len(heading.lstrip("#"))
@@ -214,12 +278,13 @@ def extract_section(content, heading):
 
 def table_rows(section):
     """Cells of each markdown table row in a section, separator rows excluded."""
-    rows = [line for line in section.splitlines() if line.startswith("|")]
-    return [
-        [c.strip() for c in r.strip().strip("|").split("|")]
-        for r in rows
-        if not r.startswith("|---")
+    lines = [line.strip() for line in section.splitlines()]
+    rows = [
+        [c.strip() for c in re.split(r"(?<!\\)\|", line.removeprefix("|").removesuffix("|"))]
+        for line in lines
+        if line.startswith("|")
     ]
+    return [r for r in rows if not all(re.fullmatch(r":?-+:?", c) for c in r)]
 
 
 def section_bullets(content, heading):

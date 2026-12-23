@@ -5,6 +5,7 @@ This is the only writer of CROSS_DOMAIN_MATRIX.md. `--check` exits 1 if the file
 
 import argparse
 import os
+import re
 import sys
 
 from archon_core import (
@@ -71,9 +72,9 @@ def render_matrix(rows, levels, registry):
         "| From Persona | To Persona | Interface Contract |",
         "|---|---|---|",
     ]
-    out += [
-        f"| {display_name(a, registry)} | {display_name(b, registry)} | {d} |" for a, b, d in rows
-    ]
+    for a, b, description in rows:
+        cell = re.sub(r"(?<!\\)\|", r"\\|", description)
+        out.append(f"| {display_name(a, registry)} | {display_name(b, registry)} | {cell} |")
 
     out += [
         "",

@@ -49,9 +49,9 @@ def install_graphify():
     return True
 
 
-def run_command(cmd, quiet=False):
+def run_command(cmd, quiet=False, cwd=None):
     try:
-        subprocess.run(cmd, check=True, capture_output=quiet)
+        subprocess.run(cmd, check=True, capture_output=quiet, cwd=cwd)
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"Error running command {' '.join(cmd)}: {e}")
         return False
@@ -140,7 +140,7 @@ def main(argv=None):
 
     target_path = os.path.abspath(args.path)
     if args.hooks:
-        ok = run_command(["graphify", target_path, "--install-hooks"])
+        ok = run_command(["graphify", "hook", "install"], cwd=target_path)
         print("Git hooks installed." if ok else "Failed to install git hooks.")
         return 0 if ok else 1
     if args.query:

@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 
@@ -84,12 +85,12 @@ def test_not_a_directory(tmp_path, capsys):
 
 BUILD_OUTPUT = (
     ".pio/libdeps/nucleo/Lib/examples/Blink/Blink.ino",
-    ".pio/build/nucleo/CMakeLists.txt",
-    ".pioenvs/nucleo/CMakeLists.txt",
+    ".pio/build/nucleo/package.xml",
+    ".pioenvs/nucleo/package.xml",
     ".piolibdeps/Lib/examples/Demo/Demo.ino",
-    "cmake-build-debug/CMakeLists.txt",
-    ".vscode/ipch/abc/CMakeLists.txt",
-    "build/CMakeLists.txt",
+    "cmake-build-debug/package.xml",
+    ".vscode/ipch/abc/package.xml",
+    "build/package.xml",
 )
 
 
@@ -110,9 +111,68 @@ def test_platformio_firmware_ignores_vendored_examples(tmp_path, capsys):
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
 def test_gitignore_of_target_repo_is_honored(tmp_path, capsys):
-    make(tmp_path, "platformio.ini", "gen/CMakeLists.txt", "keep/CMakeLists.txt")
+    make(tmp_path, "platformio.ini", "gen/package.xml", "keep/package.xml")
     (tmp_path / ".gitignore").write_text("gen/\n", encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     results = dd.score(str(tmp_path), load_registry())
     assert results["embedded_iot.md"]["strong"] == 1
     assert results["robotics.md"]["strong"] == 1  # keep/ is untracked but not ignored
+
+
+@pytest.mark.parametrize(
+    ("persona", "paths"),
+    [
+        (
+            "embedded_iot.md",
+            [
+                "CMakeLists.txt",
+                "Core/Inc/stm32f4xx_hal_conf.h",
+                "Core/Inc/FreeRTOSConfig.h",
+                "a.ioc",
+            ],
+        ),
+        ("systems_programming.md", ["Cargo.toml", "src/main.rs", "setup.cfg", "CMakeLists.txt"]),
+        (
+            "web_mobile_apps.md",
+            ["pubspec.yaml", "lib/main.dart", "lib/a.dart", "lib/b.dart", "lib/c.dart"]
+            + ["android/app/src/main/AndroidManifest.xml", "ios/Runner/AppDelegate.swift"],
+        ),
+        ("mobile_native.md", ["build.gradle", "app/build.gradle", "app/src/AndroidManifest.xml"]),
+        ("mobile_native.md", ["App.xcodeproj/project.pbxproj", "App/main.m"]),
+        ("blockchain.md", ["hardhat.config.ts", "contracts/A.sol", "package.json"]),
+        ("api_design.md", ["openapi.yml", "main.go"]),
+        ("erp_enterprise.md", ["sale/__manifest__.py", "sale/models/a.py"]),
+        ("mechanical_cad.md", ["BRACKET.STEP", "PLATE.SLDPRT"]),
+        ("technical_writing.md", ["docusaurus.config.ts"]),
+    ],
+)
+def test_common_project_layouts(tmp_path, persona, paths):
+    make(tmp_path, *paths)
+    registry = load_registry()
+    assert dd.assign_tiers(dd.score(str(tmp_path), registry), registry)[0] == persona
+
+
+@pytest.mark.parametrize(
+    "paths",
+    [["setup.py", "setup.cfg"], ["CMakeLists.txt", "a.cpp"], ["vendor/x/Dockerfile"], ["start.s"]]
+    + [["Pods/A/a.swift"], [".terraform/m/main.tf"], [".gradle/x.ipynb"]],
+)
+def test_ordinary_files_select_no_domain(tmp_path, paths):
+    make(tmp_path, *paths)
+    assert all(r["strong"] == 0 for r in dd.score(str(tmp_path), load_registry()).values())
+
+
+def make_link(link, target):
+    if os.name == "nt":
+        __import__("_winapi").CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+def test_links_are_not_followed(tmp_path):
+    make(tmp_path, "p/platformio.ini", "p/a/x.txt", "outside/b.kicad_pcb")
+    make_link(tmp_path / "p" / "a" / "loop", tmp_path / "p")
+    make_link(tmp_path / "p" / "other", tmp_path / "outside")
+    results = dd.score(str(tmp_path / "p"), load_registry())
+    assert results["embedded_iot.md"]["strong"] == 1
+    assert results["hardware_design.md"]["strong"] == 0

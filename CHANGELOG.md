@@ -5,6 +5,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Added
+- `scripts/autostart.py`: automatic start. `install` adds user-level Claude Code hooks, so every new session begins with a short Archon briefing and the project's memory; `show` prints the briefing for other agents (D-019).
 - Phase 1 and `scripts/team.py`: agent teams with levels (director, team lead, senior, mid, junior). The plan decides the size, the main model leads and reviews, smaller models take smaller tasks, and a stuck task moves up a level (D-018).
 - Phase 0.9 and `scripts/memory.py`: persistent memory in a folder of plain Markdown notes. It loads at the start of a session, follows the project's documents, and saves lasting facts; Claude Code can run it automatically through hooks. Phase 0 and `bootstrap_target.py` ask for it once, with an Obsidian vault as one option, and keep a refusal (D-017).
 - Phase 0.8 and `scripts/expertise.py`: personas specialize through rules checked at primary sources and lessons proven in projects; changes to a persona need the user's approval (D-016).

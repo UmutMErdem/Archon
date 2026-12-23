@@ -1,6 +1,13 @@
 # ROADMAP.md
 > Prioritized milestones. Update PROJECT_STATE.md on completion.
 ---
+## M-018 · Automatic start
+**Priority:** P1
+**Status:** ~~DONE (2026-12-23)~~
+**Goal:** Archon is active in every new session without a prompt from the user (D-019).
+**Tasks:**
+- [x] `scripts/autostart.py`, tests, trial in new Claude Code sessions
+
 ## M-017 · Agent teams
 **Priority:** P1
 **Status:** ~~DONE (2026-12-23)~~

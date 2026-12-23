@@ -33,7 +33,7 @@ Find the skills this project needs yourself; do not wait for the user to supply 
 
 ### Step 3 — Discovery Questions
 Pick exactly one branch:
-- **Session resumption** — the workspace contains `PROJECT_STATE.md` and `AGENTS.md`, and `PROJECT_STATE.md` does **not** contain `Status: SCAFFOLDED`: read both files first to load the active persona, open issues, current development state, and the Session Handoff section if present, then analyze only what changed (Phase 0.6).
+- **Session resumption** — the workspace contains `PROJECT_STATE.md` and `AGENTS.md`, and `PROJECT_STATE.md` does **not** contain `Status: SCAFFOLDED`: run `python <ARCHON_ROOT>/scripts/memory.py load --target <project>` if a memory folder is set up ([08_memory.md](08_memory.md)), then read both files first to load the active persona, open issues, current development state, and the Session Handoff section if present, then analyze only what changed (Phase 0.6).
 - **Existing codebase** — the workspace contains source files, and `PROJECT_STATE.md` or `AGENTS.md` is missing or `PROJECT_STATE.md` contains `Status: SCAFFOLDED` (created by `scripts/bootstrap_target.py`). Other documentation, such as a README.md, does not change the branch; extend existing files instead of replacing them. Analyze the codebase first, then ask only the general and persona-specific questions below that the code cannot answer (typically constraints, MVP scope, and external integrations). Generate all documentation files and remove the `Status: SCAFFOLDED` line from `PROJECT_STATE.md`.
 - **Empty workspace** — no source files yet, with or without a scaffold: remove the `Status: SCAFFOLDED` line once the files are filled in, and ask all of the following general questions PLUS the domain-specific questions from the loaded persona file:
   1. **Core Purpose:** What problem does this project solve? Who is the target user?
@@ -54,6 +54,14 @@ Pick exactly one branch:
   5. Create or update `.gitignore` in the target to ignore `graphify-out/`.
   6. Create a default `.graphifyignore` to exclude cache, env, and build directories.
   7. Document Graphify setup in `ONBOARDING.md`. In `ARCHITECTURE.md`, do not link `graphify-out/graph.svg` (it is git-ignored, so the link would be dead in every clone); write "Run `python scripts/graphify_helper.py --build`, then open `graphify-out/graph.html`" instead.
+
+### Step 5 — Persistent Memory
+Run `python <ARCHON_ROOT>/scripts/memory.py load --target <project>`. It says whether to ask; without such a line, continue. A "no" is stored for the machine, so nobody asks again.
+- **Not set up yet:** ask the user:
+  > "Do you want Archon to keep persistent memory for your projects as Markdown notes? It can use a folder in your Obsidian vault or any other folder. (folder / no)"
+
+  For a folder run `memory.py setup --dir <folder>`; for a refusal run `memory.py setup --off`.
+- **Set up, but this project is not connected:** ask whether to connect it, and whether the agent's hooks should load and sync the note automatically. Then run `memory.py connect --target <project>`, with `--hooks claude-code` if the user agreed. Details: [08_memory.md](08_memory.md).
 
 ### Persona Tier System
 When multiple personas are detected or loaded, classify them by tier to control loading priority and context usage:

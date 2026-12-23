@@ -26,6 +26,8 @@ Instead of embedding rules and personas directly inside target codebases, Archon
 | [architecture/05_orchestration.md](architecture/05_orchestration.md) | Phase 0.5: Multi-persona orchestration and conflict resolution |
 | [architecture/06_maintenance.md](architecture/06_maintenance.md) | Phase 0.6-0.7: Incremental updates and scope control |
 | [architecture/07_expertise.md](architecture/07_expertise.md) | Phase 0.8: Personas specialize through checked rules and proven lessons |
+| [architecture/08_memory.md](architecture/08_memory.md) | Phase 0.9: Persistent memory across sessions and projects |
+| [architecture/09_team.md](architecture/09_team.md) | Phase 1: Agent teams sized to the job, from one agent to a department |
 | [architecture/files_spec.md](architecture/files_spec.md) | Output file specifications (AGENTS.md, ARCHITECTURE.md, etc.) |
 | [architecture/rules.md](architecture/rules.md) | Quality gates, validation rules, and behavioral constraints |
 
@@ -80,6 +82,8 @@ A persona states what to check; a profile binds it to one EDA tool, fabricator, 
 | [scripts/skill_scan.py](scripts/skill_scan.py) | Static scan used by the finder and the installer: code files, hosts, credentials, hooks, warnings |
 | [scripts/install_resource.py](scripts/install_resource.py) | Installer: asks before each resource from `resources.md` or a scanned GitHub repository (`--repo`), downloads skill files at the pinned commit without running code, and records them in the target's AGENTS.md; `--agent` picks the folder of Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents; `--list [--persona X]` shows the registry, `--skill <name>` installs single skills of a collection |
 | [scripts/expertise.py](scripts/expertise.py) | Specialization: loads a persona economically for its tier, lists rules to check, and records checks and lessons in `expertise/` |
+| [scripts/memory.py](scripts/memory.py) | Persistent memory: one Markdown note per project in a folder you choose (an Obsidian vault works), with optional automatic hooks for Claude Code |
+| [scripts/team.py](scripts/team.py) | Agent team board: checks a plan, sizes the team, picks level and model per task, writes briefs, enforces review and escalation |
 | [scripts/create_persona.py](scripts/create_persona.py) | Generator: creates a persona draft from `PERSONA_TEMPLATE.md` and registers it in `detection_signals.md`, `README.md`, and `architecture/00_detection.md` |
 | [scripts/graphify_helper.py](scripts/graphify_helper.py) | Graphify: builds, updates, and queries a codebase knowledge graph. Installs `graphifyy` only with `--install` / `--install-only` |
 | [scripts/archon_core.py](scripts/archon_core.py) | Shared parsing, canonical persona labels, and paths used by every script |

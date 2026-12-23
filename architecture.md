@@ -12,6 +12,8 @@ This document is the index for the Archon execution engine. Read each module in 
 | Phase 0.5 | [architecture/05_orchestration.md](architecture/05_orchestration.md) | Multi-persona orchestration, conflict resolution, and inheritance |
 | Phase 0.6–0.7 | [architecture/06_maintenance.md](architecture/06_maintenance.md) | Incremental updates, scope control, and deferred analysis |
 | Phase 0.8 | [architecture/07_expertise.md](architecture/07_expertise.md) | Checking persona rules at primary sources, lessons from projects, promotion with approval |
+| Phase 0.9 | [architecture/08_memory.md](architecture/08_memory.md) | Persistent memory: load at the start, sync at the end, lasting facts |
+| Phase 1 | [architecture/09_team.md](architecture/09_team.md) | Team execution: size the team to the job, levels, model per level, ownership, review, escalation |
 
 ## Output Specification
 

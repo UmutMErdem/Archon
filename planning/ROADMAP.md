@@ -1,6 +1,20 @@
 # ROADMAP.md
 > Prioritized milestones. Update PROJECT_STATE.md on completion.
 ---
+## M-017 · Agent teams
+**Priority:** P1
+**Status:** ~~DONE (2026-12-23)~~
+**Goal:** Large jobs run with a leveled team, small ones stay with one agent (D-018).
+**Tasks:**
+- [x] Phase 1, `scripts/team.py`, model per level
+
+## M-016 · Persistent memory
+**Priority:** P1
+**Status:** ~~DONE (2026-12-23)~~
+**Goal:** What a session learned reaches the next one without the user carrying it over (D-017).
+**Tasks:**
+- [x] Phase 0.9, `scripts/memory.py`, Claude Code hooks
+
 ## M-015 · Personas that specialize with use
 **Priority:** P1
 **Status:** ~~DONE (2026-12-23)~~

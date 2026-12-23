@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import bootstrap_target as bt
+import memory
 from archon_core import read_text
 
 SPEC_FILES = 12
@@ -171,3 +172,30 @@ def test_piped_input_is_utf8(tmp_path):
     env = {**os.environ, "PYTHONIOENCODING": "cp1254", "PYTHONUTF8": "0"}
     done = subprocess.run([sys.executable, script], input=lines.encode(), env=env, check=False)
     assert done.returncode == 0 and (tmp_path / "klasör-Şı" / "AGENTS.md").exists()
+
+
+@pytest.mark.parametrize(
+    ("answers", "config", "expected"),
+    [
+        (["C:/notes"], {}, "C:/notes"),
+        (["no"], {}, "no"),
+        ([""], {}, ""),
+        (["y"], {"dir": "D:/vault"}, "D:/vault"),
+        (["n"], {"dir": "D:/vault"}, ""),
+        ([], {"off": True}, ""),
+    ],
+)
+def test_memory_question_depends_on_the_earlier_answer(monkeypatch, answers, config, expected):
+    memory.save_json(memory.config_path(), config)
+    replies = iter(answers)
+    monkeypatch.setattr(bt, "prompt", lambda _text: next(replies))
+    assert bt.ask_memory() == expected
+    assert list(replies) == []
+
+
+def test_bootstrap_connects_the_memory(tmp_path):
+    args = ["--target", str(tmp_path / "app"), "--primary", "embedded_iot.md"]
+    assert bt.main([*args, "--memory", str(tmp_path / "vault")]) == 0
+    assert (tmp_path / "vault" / "app.md").exists()
+    assert bt.main([*args, "--memory", "no"]) == 0
+    assert memory.load_json(memory.config_path())["off"] is True

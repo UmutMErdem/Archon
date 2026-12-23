@@ -10,7 +10,7 @@
 
 ## Architecture
 - AI agents read [architecture.md](../architecture.md) → `architecture/00_detection.md` … `rules.md`, then load personas.
-- 30 personas (30–400 lines, D-009), each with Hard Rules, Detect/Fix pitfalls, and sourced budget references (D-008). Generic audit rules from the PCB design guide live in the engine (D-010).
+- 31 personas (30–400 lines, D-009), each with Hard Rules, Detect/Fix pitfalls, and sourced budget references (D-008). Generic audit rules from the PCB design guide live in the engine (D-010).
 - `profiles/` binds personas to an EDA tool, fabricator, or sourcing region with dated, sourced values (D-011); loaded in Phase 0 Step 2b.
 - [resources.md](../resources.md) lists verified third-party agent resources with risk and target personas (D-012); recommended in Phase 0 Step 2c, never installed without approval; `install_resource.py` installs pinned skill files after confirmation (D-013), single skills with `--skill` (D-014). `find_resource.py` finds skills by need across installed skills, resources.md, and GitHub, for any agent (D-015).
 - [detection_signals.md](../detection_signals.md) is the persona registry (signals, domain, file, interface label).

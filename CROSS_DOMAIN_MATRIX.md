@@ -18,6 +18,7 @@
 | AI/ML | Robotics | Perception model integration (SLAM, object detection), RL policy deployment |
 | AI/ML | Signal Processing | Feature extraction pipelines, audio/image preprocessing chains |
 | AI/ML | Web/Mobile Apps | Model serving API endpoints, real-time prediction integration |
+| API Design | Application Engineering | Sandbox access, sample requests, version compatibility statements, customer integration requirements |
 | API Design | Database Architect | Pagination query schemas, bulk database operation endpoints mapping, SQL query optimization for resolvers |
 | API Design | DevOps | API Gateway configurations, rate-limiting policies, SSL/TLS certificate termination |
 | API Design | LLM Applications | Tool and function-calling schemas, side-effect endpoints with idempotency and authorization |
@@ -31,6 +32,15 @@
 | AR/VR/XR | DevOps | Automating target builds for Android (Quest) and iOS/visionOS, managing massive asset files via Git LFS |
 | AR/VR/XR | Game Dev | Utilizing game loop setups, 3D math (quaternions, vectors), audio bus routing, asset pipeline integration |
 | AR/VR/XR | Web/Mobile Apps | Mirroring displays, companion apps, cloud-saving state APIs, fetching 3D assets dynamically |
+| Application Engineering | API Design | Integration requirements, sandbox access, sample requests, and version compatibility statements |
+| Application Engineering | Automation | Drive, sensor, and controller sizing, panel integration requirements, and site acceptance criteria |
+| Application Engineering | ERP/Enterprise | CRM, quotation, price, stock, and order data with their owners and validity dates |
+| Application Engineering | Embedded/IoT | Evaluation firmware, driver and protocol compatibility, demo devices, and field diagnostics |
+| Application Engineering | Hardware Design | Customer operating conditions and interface needs in; reference designs, guaranteed limits, and derating rules out |
+| Application Engineering | Product Management | Customer requirements, win and loss reasons, and field feedback in; released features, roadmap status, and approved claims out |
+| Application Engineering | Security Compliance | Security questionnaires, certificates, customer data handling, and evidence for compliance answers |
+| Application Engineering | Technical Writing | Application notes, selection guides, and datasheet corrections from repeated customer questions |
+| Automation | Application Engineering | Drive, sensor, and controller sizing, panel integration requirements, site acceptance criteria |
 | Automation | Cybersecurity | Industrial network segmentation (IEC 62443), remote access hardening |
 | Automation | Embedded/IoT | Edge gateway integration, sensor/actuator firmware coordination |
 | Automation | Hardware Design | Panel layout, wiring diagrams, terminal block assignments |
@@ -109,6 +119,7 @@
 | DevOps | Systems Programming | Binary packaging (deb, rpm, MSI), systemd services, containerization |
 | DevOps | Technical Writing | CI/CD for documentation builds, preview deployments for doc PRs |
 | DevOps | Web/Mobile Apps | Container builds, deployment pipelines, environment variable injection |
+| ERP/Enterprise | Application Engineering | CRM, quotation, price, stock, and order data with owners and validity dates |
 | ERP/Enterprise | Cybersecurity | Single Sign-On (SSO) integration, access logs auditing, secure VPN/tunnel connections for ERP |
 | ERP/Enterprise | Data Engineering | Sync schedules to OLAP data warehouses, ETL processes orchestration |
 | ERP/Enterprise | Database Architect | Relational database transaction boundaries, warehouse replication schedules |
@@ -117,6 +128,7 @@
 | ERP/Enterprise | Security Compliance | SOX compliance auditing configuration, corporate audit trails validation |
 | ERP/Enterprise | Web/Mobile Apps | Dashboard/reporting integration, mobile sales portals, customer portals API contracts |
 | Embedded/IoT | AI/ML | Edge inference runtime integration (TFLite, ONNX), model quantization constraints |
+| Embedded/IoT | Application Engineering | Evaluation firmware, driver and protocol compatibility, demo devices, field diagnostics |
 | Embedded/IoT | Automation | Edge gateway coordination, sensor/actuator firmware interfaces |
 | Embedded/IoT | Automotive | ECU drivers, RTOS and bootloader foundations for AUTOSAR Classic stacks |
 | Embedded/IoT | Cybersecurity | Firmware signing, secure boot, key storage, OTA update integrity |
@@ -140,6 +152,7 @@
 | Game Dev | DevOps | Automating multi-platform builds (Android, iOS, PC, console), distribution platforms (SteamCMD, Google Play Console) |
 | Game Dev | Signal Processing | Spatial audio implementation, procedural audio generation, voice chat processing |
 | Game Dev | Web/Mobile Apps | Companion apps, analytics backends, WebGL hosting environments |
+| Hardware Design | Application Engineering | Reference designs, guaranteed limits, derating rules, and customer operating conditions |
 | Hardware Design | Automation | Panel layout coordination, wiring diagram review, terminal block assignments |
 | Hardware Design | Automotive | ECU hardware safety metrics, transceivers, supply monitoring for ISO 26262 |
 | Hardware Design | Embedded/IoT | Pin mapping coordination, peripheral voltage levels, crystal/oscillator selection |
@@ -176,6 +189,7 @@
 | Network/Telecom | Embedded/IoT | Static IP allocations, isolated IoT VLAN setups, gateway forwarding, cellular SIM management |
 | Network/Telecom | FPGA | Network packet processing offload, hardware timestamping |
 | Network/Telecom | Web/Mobile Apps | Load balancing policies, DNS configurations, reverse proxies, port forwarding rules, CDN caching setups |
+| Product Management | Application Engineering | Customer requirements, win and loss reasons, released features, roadmap status, and approved claims |
 | Product Management | Database Architect | Aligning data retention policies with business needs, defining user reporting requirements |
 | Product Management | DevOps | Defining release milestones, feature flags release strategy, staging environment validation plans |
 | Product Management | ERP/Enterprise | Corporate business rule mappings, release milestone planning |
@@ -202,6 +216,7 @@
 | Robotics | Mechanical/CAD | URDF/Xacro model accuracy, joint specifications, enclosure design |
 | Robotics | Signal Processing | Sensor data filtering, IMU fusion, audio-based localization |
 | Security Compliance | API Design | OAuth scope definitions, API key rotation policies, API access audit logging |
+| Security Compliance | Application Engineering | Security questionnaires, certificates, and evidence for customer compliance answers |
 | Security Compliance | Cybersecurity | Threat modeling alignment (STRIDE), compliance audit logging, CVE patch reviews |
 | Security Compliance | Data Engineering | Data masking, anonymization, tokenization for GDPR/KVKK |
 | Security Compliance | Database Architect | Encrypting data at rest/in transit, DB user permissions auditing, data deletion/anonymization scripts |
@@ -224,6 +239,7 @@
 | Systems Programming | FPGA | Hardware register access, DMA buffer management, interrupt coordination |
 | Systems Programming | Web/Mobile Apps | Exposing shared libraries via FFI (Foreign Function Interface), JNI, or WebAssembly (Wasm) modules |
 | Technical Writing | API Design | OpenAPI schema documentation validation, Swagger configuration templates |
+| Technical Writing | Application Engineering | Application notes, selection guides, and datasheet corrections from repeated customer questions |
 | Technical Writing | DevOps | CI/CD pipelines to build and deploy docs (e.g. GitHub Pages), docs build status notifications |
 | Technical Writing | Product Management | Defining terminologies in glossary, aligning documentation milestones with feature releases |
 | Technical Writing | QA/Testing | Verifying that code examples work by running automated tests on code snippets |
@@ -268,6 +284,7 @@
 graph LR
     aiml["AI/ML"]
     apidesign["API Design"]
+    applicationengineering["Application Engineering"]
     arvrxr["AR/VR/XR"]
     automation["Automation"]
     automotive["Automotive"]
@@ -298,9 +315,9 @@ graph LR
     webmobileapps["Web/Mobile Apps"]
 
     style cybersecurity,devops,embeddediot,hardwaredesign,webmobileapps fill:#FF6B6B,stroke:#333,stroke-width:1px
-    style aiml,apidesign,automotive,dataengineering,dbarchitect,medicaldevice,qatesting,securitycompliance fill:#FFA94D,stroke:#333,stroke-width:1px
-    style automation,cloudarchitecture,erpenterprise,fpgadigital,gamedev,llmapplications,mechanicalcad,mobilenative,networktelecom,productmanagement,robotics,signalprocessing,systemsprogramming,uiuxdesign fill:#69DB7C,stroke:#333,stroke-width:1px
-    style arvrxr,blockchain,technicalwriting fill:#74C0FC,stroke:#333,stroke-width:1px
+    style aiml,apidesign,applicationengineering,automotive,dataengineering,dbarchitect,medicaldevice,qatesting,securitycompliance fill:#FFA94D,stroke:#333,stroke-width:1px
+    style automation,cloudarchitecture,erpenterprise,fpgadigital,gamedev,llmapplications,mechanicalcad,mobilenative,networktelecom,productmanagement,robotics,signalprocessing,systemsprogramming,technicalwriting,uiuxdesign fill:#69DB7C,stroke:#333,stroke-width:1px
+    style arvrxr,blockchain fill:#74C0FC,stroke:#333,stroke-width:1px
 
     aiml --- dataengineering
     aiml --- devops
@@ -310,6 +327,7 @@ graph LR
     aiml --- robotics
     aiml --- signalprocessing
     aiml --- webmobileapps
+    apidesign --- applicationengineering
     apidesign --- dbarchitect
     apidesign --- devops
     apidesign --- llmapplications
@@ -319,6 +337,13 @@ graph LR
     apidesign --- technicalwriting
     apidesign --- uiuxdesign
     apidesign --- webmobileapps
+    applicationengineering --- automation
+    applicationengineering --- embeddediot
+    applicationengineering --- erpenterprise
+    applicationengineering --- hardwaredesign
+    applicationengineering --- productmanagement
+    applicationengineering --- securitycompliance
+    applicationengineering --- technicalwriting
     arvrxr --- cybersecurity
     arvrxr --- devops
     arvrxr --- gamedev

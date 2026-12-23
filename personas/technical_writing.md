@@ -85,3 +85,4 @@ inherits: "none"
 - **→ QA/Testing:** Verifying that code examples work by running automated tests on code snippets
 - **→ Product Management:** Defining terminologies in glossary, aligning documentation milestones with feature releases
 - **→ API Design:** OpenAPI schema documentation validation, Swagger configuration templates
+- **→ Application Engineering:** Application notes, selection guides, and datasheet corrections from repeated customer questions

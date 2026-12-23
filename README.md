@@ -39,7 +39,7 @@ Instead of embedding rules and personas directly inside target codebases, Archon
 | [PROFILE_TEMPLATE.md](PROFILE_TEMPLATE.md) | Blueprint for creating new tool, vendor, or region profiles |
 | [resources.md](resources.md) | Third-party agent resources with risk levels and target personas; installed only with the user's approval |
 
-### Domain Expert Personas (30 personas)
+### Domain Expert Personas (31 personas)
 
 **Hardware & Low-Level:**
 [embedded_iot.md](personas/embedded_iot.md), [hardware_design.md](personas/hardware_design.md), [fpga_digital.md](personas/fpga_digital.md), [systems_programming.md](personas/systems_programming.md)
@@ -60,7 +60,7 @@ Instead of embedding rules and personas directly inside target codebases, Archon
 [automotive.md](personas/automotive.md), [medical_device.md](personas/medical_device.md)
 
 **Process, Data & Quality:**
-[qa_testing.md](personas/qa_testing.md), [db_architect.md](personas/db_architect.md), [product_management.md](personas/product_management.md), [security_compliance.md](personas/security_compliance.md), [erp_enterprise.md](personas/erp_enterprise.md), [technical_writing.md](personas/technical_writing.md)
+[qa_testing.md](personas/qa_testing.md), [db_architect.md](personas/db_architect.md), [product_management.md](personas/product_management.md), [security_compliance.md](personas/security_compliance.md), [erp_enterprise.md](personas/erp_enterprise.md), [technical_writing.md](personas/technical_writing.md), [application_engineering.md](personas/application_engineering.md)
 
 ### Profiles (tool, vendor, and region bindings)
 

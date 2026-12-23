@@ -39,3 +39,4 @@
 | `promptfooconfig.yaml`, `langgraph.json`, `*.prompty`, `.mcp.json` | LLM / Generative AI Applications | `personas/llm_applications.md` | LLM Applications | `prompts/`, dependency manifests listing openai / anthropic / langchain / llama-index |
 | `*.arxml` (AUTOSAR), `*.dbc` (CAN database), `*.a2l` (ASAM calibration), `*.ldf` (LIN), `*.cdd` (CANdela diagnostics) | Automotive Software | `personas/automotive.md` | Automotive | MISRA configuration files |
 | `DHF/` (design history file), `*SOUP*`, `*.dcm` (DICOM), `*.hl7` | Medical Device Software | `personas/medical_device.md` | Medical Devices | FHIR resources `*.fhir.json`, risk management files |
+| `*RFP*`, `*RFQ*`, `*compliance_matrix*`, `*battlecard*`, `*demo_script*`, `*poc_plan*` | Application Engineering / Technical Sales | `personas/application_engineering.md` | Application Engineering | — |

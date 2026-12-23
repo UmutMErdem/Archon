@@ -1,8 +1,8 @@
 # Agent Resources Registry
 
-Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install to work better in a domain. Archon recommends them in Phase 0 Step 2c ([00_detection.md](architecture/00_detection.md)); personas stay tool-neutral, so a resource is listed here once and mapped to personas through **Applies to**.
+Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install to work better in a domain. This registry holds the ones Archon has reviewed; `scripts/find_resource.py` also searches installed skills and GitHub for needs it does not cover. Archon recommends them in Phase 0 Step 2c ([00_detection.md](architecture/00_detection.md)); personas stay tool-neutral, so a resource is listed here once and mapped to personas through **Applies to**.
 
-> **Last Reviewed:** 2026-12-06. Stars, licenses, and repositories change: re-check a row whose **Checked** date is older than 180 days before recommending it.
+> **Last Reviewed:** 2026-12-23. Stars, licenses, and repositories change: re-check a row whose **Checked** date is older than 180 days before recommending it.
 
 ## Install policy
 
@@ -11,7 +11,7 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 3. Read the skill or plugin files before installing; install from a tagged release or a recorded commit, not a moving branch.
 4. **high** risk needs the user to accept the data flow in their own words. A resource that sends code or prompts to a third party is never installed in a project that handles secrets, personal data, or export-controlled material without that acceptance.
 5. Record each installed resource in the target's AGENTS.md: ID, version or commit, date, and who approved it.
-6. Install with `python scripts/install_resource.py R-NN --target <project>`. It asks before each resource (a high-risk one also needs its ID typed back), downloads only the pinned commit, copies skill files, never runs code from the resource, and records the install in the target's AGENTS.md. Resources marked **manual** in the Install Methods table are installed by the user from their README.
+6. Install with `python scripts/install_resource.py R-NN --agent <agent> --target <project>`; `--agent` selects the skill folder of the agent in use, `--scope user` installs for all projects. It asks before each resource (a high-risk one also needs its ID typed back), downloads only the pinned commit, copies skill files, never runs code from the resource, and records the install in the target's AGENTS.md. For a collection, `--skill <name>` (repeatable) installs only the named skills: every installed skill adds its description to each session's context. A repository found by `find_resource.py` that is not listed here is installed with `--repo <owner/repo> --ref <sha>`: the script scans it first and shows code files, hosts, credentials, hooks, and warnings before asking. The scan finds facts, it does not prove a skill safe. Resources marked **manual** in the Install Methods table are installed by the user from their README.
 
 **Risk levels**
 
@@ -19,7 +19,7 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 |---|---|
 | low | Instructions only (skill or CLAUDE.md text); runs nothing by itself |
 | medium | Runs local code, a CLI, a local MCP server, or a self-hosted app; data stays on the user's machine or their own server |
-| high | Intercepts model traffic, shell commands, or tool output; records sessions in the background; drives a signed-in browser; attacks a running system; or sends code or prompts to a third-party service |
+| high | Intercepts model traffic, shell commands, or tool output; records sessions in the background; drives a signed-in browser; attacks a running system; controls physical hardware (flash, reset, halt, serial commands); or sends code or prompts to a third-party service |
 
 **Applies to:** persona files, `any` (useful in every project), or `personal` (never recommended for a project; only on the user's request).
 
@@ -58,7 +58,7 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 | R-29 | Firecrawl | app | [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) | AGPL-3.0 | high | data_engineering.md, llm_applications.md | Web crawling and extraction for agents; the hosted API receives the URLs, self-hosting falls under AGPL obligations | 2026-12-06 |
 | R-30 | Perplexity MCP | mcp | [perplexityai/modelcontextprotocol](https://github.com/perplexityai/modelcontextprotocol) | MIT | high | llm_applications.md, technical_writing.md | Live web search with citations; paid API key, queries go to Perplexity | 2026-12-06 |
 | R-31 | HyperFrames | app | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 | medium | ui_ux_design.md, technical_writing.md | Video and motion graphics for product demos and explainers | 2026-12-06 |
-| R-32 | Claude SEO | skill | [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | MIT | low | web_mobile_apps.md | Technical, content, and AI-search SEO audit with prioritized fixes | 2026-12-06 |
+| R-32 | Claude SEO | plugin | [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | MIT | medium | web_mobile_apps.md | Technical, content, and AI-search SEO audit with prioritized fixes; bundles hooks and Python scripts, optional extensions call paid SEO APIs | 2026-12-23 |
 | R-33 | OpenSEO | app | [every-app/open-seo](https://github.com/every-app/open-seo) | MIT | medium | web_mobile_apps.md | Self-hosted keyword research, rank tracking, and site audits with MCP support | 2026-12-06 |
 | R-34 | Open Notebook | app | [lfnovo/open-notebook](https://github.com/lfnovo/open-notebook) | MIT | medium | llm_applications.md, ai_ml.md, technical_writing.md | Self-hosted NotebookLM alternative; documents go to the model provider you configure | 2026-12-06 |
 | R-35 | ComfyUI | app | [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) | GPL-3.0 | medium | game_dev.md, ar_vr_xr.md, ui_ux_design.md, ai_ml.md | Local image and video generation with a node graph | 2026-12-06 |
@@ -67,10 +67,47 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 | R-38 | Hermes Agent | app | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | MIT | high | llm_applications.md | Self-improving autonomous agent with chat-app integrations; study it as an agent design, not as a project dependency | 2026-12-06 |
 | R-39 | LifeOS | app | [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS) | MIT | medium | personal | AI-assisted personal life operating system | 2026-12-06 |
 | R-40 | AI Job Search | skill | [ai-job-search-dev/ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) | MIT | medium | personal | Job applications: tailored CV, cover letter, interview practice | 2026-12-06 |
+| R-41 | kicad-happy | skill | [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy) | MIT | medium | hardware_design.md | KiCad schematic, PCB, and Gerber review, EMC pre-check, SPICE on detected subcircuits, BOM and JLCPCB preparation; bundled Python scripts run locally, part searches send part numbers to LCSC, DigiKey, Mouser, or element14 | 2026-12-23 |
+| R-42 | Low-level dev skills | skill | [mohitmishra786/low-level-dev-skills](https://github.com/mohitmishra786/low-level-dev-skills) | MIT | low | embedded_iot.md, systems_programming.md | 150 small C/C++, Rust, and bare-metal guides; pick single ones with `--skill`, e.g. `freertos`, `openocd-jtag`, `linker-scripts`, `gdb`, `static-analysis` | 2026-12-23 |
+| R-43 | Embedded Debugger MCP | mcp | [Adancurusul/embedded-debugger-mcp](https://github.com/Adancurusul/embedded-debugger-mcp) | MIT | high | embedded_iot.md | probe-rs or OpenOCD access for agents: memory, breakpoints, RTT, fault diagnosis, flashing; it can halt, reset, or reprogram a powered board | 2026-12-23 |
+| R-44 | Serial MCP Server | mcp | [Adancurusul/serial-mcp-server](https://github.com/Adancurusul/serial-mcp-server) | MIT | high | embedded_iot.md | Serial port access with reviewable JSON send/expect macros and a no-hardware simulation mode; it can send commands to a powered board | 2026-12-23 |
+| R-45 | KiCAD MCP Server | mcp | [mixelpixx/KiCAD-MCP-Server](https://github.com/mixelpixx/KiCAD-MCP-Server) | MIT | medium | hardware_design.md | Lets an agent edit KiCad 9 and 10 projects; close the KiCad editors first and work on a committed copy | 2026-12-23 |
+| R-46 | text-to-cad | plugin | [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) | MIT | medium | mechanical_cad.md, robotics.md, hardware_design.md | Parametric parts as build123d Python with STEP, STL, and DXF export, printability checks, linear static FEA, and KiCad board review; needs its `cad` CLI, whose installer turns on automatic updates | 2026-12-23 |
+| R-47 | Trail of Bits skills | plugin | [trailofbits/skills](https://github.com/trailofbits/skills) | CC-BY-SA-4.0 | medium | cybersecurity.md, systems_programming.md | Security audit plugins from a security firm: C/C++ review for hosted code, static analysis, variant analysis; some bundle hooks, so install single plugins | 2026-12-23 |
+| R-48 | Claude-BugHunter | skill | [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) | MIT | high | cybersecurity.md | 88 bug-bounty and red-team skills; only against systems the user owns or is authorized in writing to test | 2026-12-23 |
+| R-49 | Vigil SOC | app | [Vigil-SOC/vigil](https://github.com/Vigil-SOC/vigil) | Apache-2.0 | high | cybersecurity.md, devops.md | Self-hosted AI security operations center; findings go to the configured model provider and approved response actions run on live systems | 2026-12-23 |
+| R-50 | Ponytail | skill | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | MIT | low | any | Smallest complete change: reuse before new code, one small test per piece of new logic; only the core skill is copied, the full plugin adds hooks and usage recording | 2026-12-23 |
+| R-51 | Elephant-Goldfish Model (EGM) | plugin | [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) | Apache-2.0 | low | any | Design documents reviewed by fresh subagents that have not seen the conversation, before implementation starts | 2026-12-23 |
+| R-52 | Open Code Review | cli | [alibaba/open-code-review](https://github.com/alibaba/open-code-review) | Apache-2.0 | high | any | Diff review with deterministic file selection and line-level comments; sends code to the configured model endpoint, or uses the running agent in delegation mode | 2026-12-23 |
+| R-53 | Plannotator | app | [backnotprop/plannotator](https://github.com/backnotprop/plannotator) | Apache-2.0 | medium | any | Local browser page to annotate plans, documents, and diffs and send the comments back to the agent; set `PLANNOTATOR_SHARE=disabled` for private work | 2026-12-23 |
+| R-54 | Planning with Files | skill | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) | MIT | medium | any | Goal, findings, and progress files that survive a context reset, kept active by hooks; overlaps Archon's planning documents, so use one of the two | 2026-12-23 |
+| R-55 | ICM Architect | skill | [RinDig/icm-architect](https://github.com/RinDig/icm-architect) | MIT | low | any | Designs or restructures a folder as an agent workspace with numbered stages and a check after each; proposes a migration map before moving files | 2026-12-23 |
+| R-56 | gstack | skill | [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | high | any | 82 review, QA, and shipping skills plus a destructive-command guard; second-model review sends code to another provider unless turned off | 2026-12-23 |
+| R-57 | Vercel skills CLI | cli | [vercel-labs/skills](https://github.com/vercel-labs/skills) | MIT | medium | any | `npx skills` finds and installs skills from skills.sh for many agents; it installs moving branches and sends anonymous telemetry (`DISABLE_TELEMETRY=1`), so use it to search and pin the result here | 2026-12-23 |
+| R-58 | Fast Anything | cli | [EL4CTEO/fast-anything](https://github.com/EL4CTEO/fast-anything) | Apache-2.0 | medium | systems_programming.md, web_mobile_apps.md, data_engineering.md | Profiles a slow command, tests a fix in a private copy, and accepts it only when output is identical and the gain exceeds the noise; runs the project's code | 2026-12-23 |
+| R-59 | Trail-code | cli | [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) | MIT | high | any | Code map plus team learnings captured from agent conversations; overlaps Graphify and Archon's planning documents | 2026-12-23 |
+| R-60 | Context7 | mcp | [upstash/context7](https://github.com/upstash/context7) | MIT | high | any | Current library documentation for agents; queries go to context7.com | 2026-12-23 |
+| R-61 | Codex plugin for Claude Code | plugin | [openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc) | Apache-2.0 | high | any | Second-opinion review by OpenAI Codex; code goes to OpenAI under the user's own account | 2026-12-23 |
+| R-62 | unslop | skill | [heydamir/unslop](https://github.com/heydamir/unslop) | CC-BY-4.0 | low | ui_ux_design.md, web_mobile_apps.md | Finds generic AI-looking interface patterns and reworks a screen pass by pass | 2026-12-23 |
+| R-63 | Awesome DESIGN.md | skill | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | MIT | low | ui_ux_design.md, web_mobile_apps.md | DESIGN.md files describing known brands' design systems; use as reference, never to imitate a brand | 2026-12-23 |
+| R-64 | Stitch skills | skill | [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) | Apache-2.0 | high | ui_ux_design.md, web_mobile_apps.md, mobile_native.md | Google Stitch designs to React or React Native code; needs an API key, prompts go to Google | 2026-12-23 |
+| R-65 | App Store Compliance | skill | [mjmirza/app-store-compliance](https://github.com/mjmirza/app-store-compliance) | OpenRoots ORA-2.3 | medium | mobile_native.md | Checks an app against 128 App Store and Google Play rejection patterns; custom license, free for individuals and below USD 20M revenue | 2026-12-23 |
+| R-66 | Founder skills | skill | [Jakeschincariol/founder-skill](https://github.com/Jakeschincariol/founder-skill) | MIT | low | personal | Eleven skills that question a business idea: pricing, offer, competitors, finances, launch | 2026-12-23 |
+| R-67 | last30days | skill | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | MIT | high | personal | Researches a topic across Reddit, X, YouTube, and other sites from the last 30 days; can search as the user's logged-in account | 2026-12-23 |
+| R-68 | Agent Reach | cli | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | MIT | high | personal | Reads social and video sites for agents, some through the user's own logins; the PyPI package `agent-reach` is an unrelated project | 2026-12-23 |
+| R-69 | Zotero | app | [zotero/zotero](https://github.com/zotero/zotero) | AGPL-3.0 | medium | personal | Reference manager for papers and datasheets: collects sources, inserts citations, builds the bibliography | 2026-12-23 |
+| R-70 | claude-video | skill | [bradautomates/claude-video](https://github.com/bradautomates/claude-video) | MIT | high | any | Turns a video link or file into timestamped frames and a transcript; with a Gemini, Groq, or OpenAI key the video or audio goes to that provider, local WhisperX keeps it on the machine | 2026-12-23 |
+| R-71 | CodeBurn | cli | [getagentseal/codeburn](https://github.com/getagentseal/codeburn) | MIT | medium | any | Token use and cost per project, model, and task from local agent logs; the CLI sends nothing, the desktop and tray apps have telemetry on by default | 2026-12-23 |
+| R-72 | Impeccable | plugin | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | medium | ui_ux_design.md, web_mobile_apps.md | Design critique, audit, and polish commands with a 63-rule detector that needs no model; its hook scans every edited UI file | 2026-12-23 |
+| R-73 | OpenDesign | app | [nexu-io/open-design](https://github.com/nexu-io/open-design) | Apache-2.0 | medium | ui_ux_design.md, web_mobile_apps.md | Local design studio for web, mobile, slides, and video; prompts go to the model provider you configure | 2026-12-23 |
+| R-74 | design-extract | cli | [Manavarya09/design-extract](https://github.com/Manavarya09/design-extract) | MIT | medium | ui_ux_design.md, web_mobile_apps.md | Extracts design tokens, components, and accessibility fixes from a website; use it on your own sites, never to copy a brand | 2026-12-23 |
+| R-75 | Browser Harness | cli | [browser-use/browser-harness](https://github.com/browser-use/browser-harness) | MIT | high | qa_testing.md, web_mobile_apps.md | Agent control of the user's running, signed-in Chrome; prefer Playwright MCP (R-27) with its separate profile for tests | 2026-12-23 |
+| R-76 | n8n-MCP | mcp | [czlonkowski/n8n-mcp](https://github.com/czlonkowski/n8n-mcp) | MIT | high | devops.md, data_engineering.md, erp_enterprise.md | Builds, validates, and tests n8n workflows; it can change every live workflow its API key reaches, so use a staging instance | 2026-12-23 |
+| R-77 | career-ops | app | [career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops) | MIT | medium | personal | Job search: scores postings, adapts the CV, drafts applications, never sends them | 2026-12-23 |
 
 ## Install Methods
 
-How `scripts/install_resource.py` installs each resource. **copy**: download the repository at **Ref** and copy every skill folder (a folder with `SKILL.md`) under **Path** into the target project; nothing from the resource is executed. **manual**: the script only shows the README at **Ref**; the user installs it.
+How `scripts/install_resource.py` installs each resource. **copy**: download the repository at **Ref** and copy every skill folder (a folder with `SKILL.md`) under **Path** into the target project; nothing from the resource is executed; `--skill` narrows it to named folders. **manual**: the script only shows the README at **Ref**; the user installs it.
 
 | ID | Method | Ref | Path |
 |---|---|---|---|
@@ -105,7 +142,7 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | R-29 | manual | 60e708c9588cdd027f24cd1b6de29abc0c6c3cb0 | - |
 | R-30 | manual | 51c650ae75515583d976dd473fe98d2d296c0f48 | - |
 | R-31 | manual | 9ff5d718b696ff4bd96e7467ece9140168f8034a | - |
-| R-32 | manual | b209a0976b2bf5b1363c537c2505a53c2680316f | - |
+| R-32 | manual | f599db7b1f4dbc3208ae0991792fc4b52181290a | - |
 | R-33 | manual | 67c22388ece0ed8a7cdc0ea99120875263459a53 | - |
 | R-34 | manual | ef2ef536f0a22af363c03429333af699f0e643ca | - |
 | R-35 | manual | 738cdaa347236403a112d06f4cd66cab2d19ae61 | - |
@@ -114,6 +151,43 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | R-38 | manual | a58c96e7a24e5a5ef385c6d02932b6885c81e13d | - |
 | R-39 | manual | 94bd8f25a2d4375f7e98be17b3a87acee3691be5 | - |
 | R-40 | manual | 3de60409b24e11a2153086a5a626030ca96ceb2e | - |
+| R-41 | copy | 84dd153ff6bb4f9489d8d2d1876bdc94b338bda1 | skills |
+| R-42 | copy | 92ded2dd7e5bd291ad798571dfca5b226b229a2c | skills |
+| R-43 | manual | b6d4d8b3c35178104c2e45a7a180cca1f8adf81a | - |
+| R-44 | manual | 6c05e3808dac7f797a574d3f4a2e38f940d7ee4b | - |
+| R-45 | manual | 3eecdf3679eeab273f65cb96e241bc5893e321bb | - |
+| R-46 | manual | 505e299a1bfe506a31c20a655f677c1bed951533 | - |
+| R-47 | manual | c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5 | - |
+| R-48 | manual | bffea524abb2a9e5c841e9019d36c57ce5494bbd | - |
+| R-49 | manual | a78842f051338bb34e35d32dc02503f331804a26 | - |
+| R-50 | copy | c01848810e995f356b91dfcf5d1d24fa8c5dda67 | skills/ponytail |
+| R-51 | manual | b60338cdfbccfd2783ada25473513f3b2a20ac5f | - |
+| R-52 | manual | a5f10efa1469f3e59fde8b6326e674a8eafb448c | - |
+| R-53 | manual | 98a2eba87382eaebbf9d1b6b544082540172d4ff | - |
+| R-54 | manual | 82adfce16fc17cafae3b4c1d6999208fe8645a7c | - |
+| R-55 | copy | 8bc2f5610d3843b3ffa31a142effe6b6337fef3c | . |
+| R-56 | manual | 31479eb0b95cfd92aacf575fd0c2779d468694fd | - |
+| R-57 | manual | cf40f6eb937e8ec9212250622e95d59b276f6802 | - |
+| R-58 | manual | c598c374061fbbf64dfcf3e736ffc50bd4fdc002 | - |
+| R-59 | manual | 2f727aa8bc67f462b200a7b494bac2551ba89456 | - |
+| R-60 | manual | ef58ddf64c640beb812532e278d27ffc31f6f963 | - |
+| R-61 | manual | db52e28f4d9ded852ab3942cea316258ae4ef346 | - |
+| R-62 | copy | 7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd | skills/unslop |
+| R-63 | manual | 990a5dcc995de6690a4af28ad65c2cad0b2eb475 | - |
+| R-64 | manual | 5f0a59a4b58fd4e1eac60b95447bfb8005412902 | - |
+| R-65 | manual | c952ae55e4c284e7f04523d6f672d53365207d9f | - |
+| R-66 | copy | fd9385b0cfe1b96bebce3898fbd506d73eff5a9d | skills |
+| R-67 | manual | d95277f2d684b4004383158cd71772e82dfd5cdb | - |
+| R-68 | manual | 1571cbd75eab08709e5ae3781d9e14a2b0ffd893 | - |
+| R-69 | manual | 9007b363d8f61e855a8b455442c39ac133188fb9 | - |
+| R-70 | copy | 03ceb42f7fa2c4439aca01752118044baabffb8f | skills/watch |
+| R-71 | manual | d355902ac233b4c8ea65596dc0f4126fc679581b | - |
+| R-72 | manual | 3c761b60f7ef4c27c8254692b7138b63ff9a90df | - |
+| R-73 | manual | 10d1412092580a9d57a48a20ef1bd57c1094a634 | - |
+| R-74 | manual | a6e441460743aa0db478f01363b2c6876bbd761e | - |
+| R-75 | manual | 7e378be413d4d16eefd72b7592453b8d5cafea17 | - |
+| R-76 | manual | b633d400451723bcf6a14b2e95122b60fd51c522 | - |
+| R-77 | manual | bbbdcc62ebb025d089e1a3fcf8dc863130cc201d | - |
 
 ## Not listed
 
@@ -125,6 +199,14 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | "Academic Research Skills" | The advertised repository could not be found |
 | "Unlimited OCR" (Baidu) | Model could not be identified; PaddleOCR (R-36) is Baidu's open OCR project |
 | BLA, ReClarity | No repositories found |
+| Harness² | Research framework for benchmark runs (Linux, Python 3.12), not an agent resource for a project |
+| napkin | No commits since 2026-02; a mistake log per repository duplicates KNOWN_ISSUES.md and agent memory |
+| agency-agents | Hundreds of role prompts; overlaps Archon's personas without their sources, standards, and severities |
+| t3code `test-t3-app` skill | Tests the t3code repository only |
+| KiStack | Same scope as kicad-happy (R-41), with less analysis tooling |
+| PlatformIO MCP servers (powerdragonfire, jl-codes) | 11 and 58 stars at review time; the `pio` CLI already covers build, upload, monitor, and test |
+| Humanizer, Understand Anything, Claude HUD | Overlap No AI Slop (R-03) and Graphify; a status line does not change a project's result |
+| Connected Papers, SciSpace, Jenni | Hosted products, nothing to download |
 | tlk-hex | 18 stars and a non-standard license at review time |
 | Google Stitch, Nano Banana 2 | Hosted products, nothing to download |
 | Prompt packs sent by DM (animations, drone POV, image styles, CV, security prompts, command lists) | No public source |

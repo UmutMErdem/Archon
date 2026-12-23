@@ -19,6 +19,8 @@ inherits:
 - **MUST** enforce document-level access control at retrieval time, so a user can only retrieve what they are allowed to read → critical
 - **MUST** encode or sanitize model output for its sink (HTML, SQL, shell, markdown links and images) before rendering or executing it → critical
 - **MUST** gate every prompt, model, or retrieval change on an automated evaluation suite with versioned datasets and pass thresholds → high
+- **MUST** measure an LLM judge's agreement with human labels on a held-out sample before its score gates a release, and again when the judge model or rubric changes → high
+- **MUST** run the prompt-injection and jailbreak suite on every deploy that changes a prompt, tool, model, or retrieval source, and block the release on a new failure → high
 - **MUST** pin model versions explicitly and re-run evaluations before switching models or providers → high
 - **MUST** cap tokens, tool-call iterations, and spend per request and per user → high
 
@@ -75,6 +77,10 @@ inherits:
 - **No evaluation gate:** prompt or model changes silently degrade quality. Detect: prompts edited without an eval run; no versioned datasets in CI. Fix: eval suite with thresholds blocking merges. → high
 - **Unbounded consumption:** loops or abusive users cause runaway spend. Detect: agents without iteration caps; no token or spend limits per user. Fix: per-request and per-user caps, timeouts, budget alerts. → high
 - **Unpinned model versions:** behavior changes when the provider updates an alias. Detect: model referenced by a floating alias such as 'latest'. Fix: pin dated model versions and re-run evals before upgrades. → high
+- **Uncalibrated LLM judge:** the evaluation gate passes answers that people reject. Detect: judge scores used as pass thresholds with no human-labelled sample or agreement figure (Cohen's kappa, per-class precision and recall). Fix: label a sample by hand, report agreement, revise the rubric until it is acceptable, re-check on judge changes. → high
+- **Untested provider failover:** an outage switches users to a model that was never evaluated or approved. Detect: fallback model missing from the evaluation suite and the data-processing list; no failover drill; retries without a circuit breaker. Fix: evaluate every fallback with its own prompt version, confirm region and retention terms, add timeouts and a circuit breaker, rehearse the switch. → high
+- **Agent state lost on restart:** a multi-step or multi-agent run repeats side effects or starts over after a crash. Detect: agent state held only in process memory; tool calls without idempotency keys; no owner for the final decision among agents. Fix: checkpoint state after each step, idempotent tools, one supervisor with a stop condition and iteration cap. → high
+- **Vector search for multi-hop questions:** answers that need facts from several linked documents are incomplete. Detect: relationship questions ("which suppliers of X also …") score far below single-fact questions in the retrieval set. Fix: add multi-hop cases to the evaluation set, then compare query decomposition, hybrid search, and a knowledge graph; keep the graph only if it wins. → medium
 - **Hallucinated facts presented as authoritative:** users act on fabricated answers. Detect: no grounding or citation requirement; no groundedness metric. Fix: require citations to retrieved sources, measure groundedness, show uncertainty. → medium
 
 ## Recommended Toolchain
@@ -87,7 +93,8 @@ inherits:
 
 ## Domain-Specific Testing
 - **Offline Evaluation:** Versioned datasets per capability with automatic and LLM-as-judge metrics, run in CI
-- **Adversarial Testing:** Prompt-injection and jailbreak suites, including indirect injection through retrieved content
+- **Adversarial Testing:** Prompt-injection and jailbreak suites, including indirect injection through retrieved content, run automatically on every deploy
+- **Failover Testing:** Provider outage and timeout injection; the fallback path meets its own evaluation threshold
 - **Tool-Call Testing:** Contract tests that the model's tool arguments validate against schemas and permission checks
 - **Regression on Model Change:** Full suite before switching model version or provider
 - **Online Monitoring:** Sampled human review, user feedback signals, drift in refusal and groundedness rates

@@ -5,6 +5,12 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Added
+- `scripts/find_resource.py`: finds skills for a need among installed skills, `resources.md`, and GitHub; `--inspect` scans a repository without running it (`scripts/skill_scan.py`). Phase 0 Step 2c now has the agent search by itself (D-015).
+- `install_resource.py`: `--agent` and `--scope` for the skill folders of different agents, `--repo` / `--ref` for repositories outside `resources.md` (D-015).
+- CI runs on Windows and macOS as well as Linux.
+- `resources.md`: 37 resources (R-41 to R-77), among them KiCad review, bare-metal and FreeRTOS guides, embedded debugger and serial MCP servers, text-to-CAD, and fresh-eyes design review; more rejected candidates with reasons (D-014).
+- `install_resource.py --skill <name>`: install single skills of a collection (D-014).
+- `llm_applications.md`: judge calibration and red-team-on-deploy Hard Rules; pitfalls for uncalibrated judges, untested provider failover, lost agent state, and multi-hop retrieval. `ai_ml.md`: distillation pitfall.
 - `scripts/install_resource.py` and the Install Methods table in `resources.md`: every resource pinned to a commit; skill resources are installed after a per-resource confirmation without running their code, the rest are manual from the pinned README (D-013).
 - `resources.md`: registry of 40 verified third-party agent resources with risk level and target personas; recommended in Phase 0 Step 2c and installed only with the user's approval; validator category RESOURCES (D-012).
 - `profiles/` with `PROFILE_TEMPLATE.md`: tool, vendor, and region bindings (D-011). Shipped: `eda_kicad.md`, `fab_jlcpcb.md`, `sourcing_base.md` (procedure and procurement workbook), `sourcing_tr.md`. Phase 0 Step 2b loads them; validator category PROFILE; `bootstrap_target.py --profile`.
@@ -18,11 +24,14 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 - `compliance.md`: EU Cyber Resilience Act, NIS2, DORA, EN 18031, SLSA, SBOM, OpenTelemetry, ISO/IEC 42001, and tables for LLM applications, automotive, and medical device software.
 
 ### Changed
+- `install_resource.py` requires `--agent` or `--dest`; it no longer defaults to `.claude/skills` (KI-043).
+- Risk level **high** also covers resources that control physical hardware; Claude SEO (R-32) is re-rated to medium (D-014).
 - Persona size limit raised from 200 to 400 lines; template section ranges widened; Hard Rules may be conditional with `(if <trigger>)` (D-009).
 - Performance budgets no longer state invented targets; they give a measurement method and a reference value with its source.
 - RFC 7807 replaced by RFC 9457 in `compliance.md`.
 
 ### Fixed
+- `detect_domain.py` no longer reads build outputs and tool caches (`.pio`, `.pioenvs`, `.piolibdeps`, `cmake-build-*`, `.vscode/ipch`) and honors the target repo's `.gitignore` through `git ls-files`; the skip list is shared with `validate_manifesto.py` in `archon_core.py` (KI-042).
 - `install_resource.py` records installs outside the target as `~/…` or an absolute path instead of a long `../` path (KI-041).
 - `hardware_design.md` values corrected after a web check: PCIe and MIPI D-PHY impedance, ENIG gold, PTH fill, flex bend radius, courtyard, via stubs, Tg margin, I²C capacitance, RS-485 failsafe (KI-040).
 - Placeholder detection no longer flags angle brackets inside inline code.

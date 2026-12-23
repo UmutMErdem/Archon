@@ -4,7 +4,6 @@ import argparse
 import fnmatch
 import os
 import re
-import subprocess
 import sys
 import urllib.parse
 from collections import Counter
@@ -34,6 +33,7 @@ from archon_core import (
     setup_utf8,
     split_list,
     table_rows,
+    workspace_paths,
 )
 
 MIN_PERSONA_LINES = 30
@@ -42,17 +42,6 @@ MAX_PERSONA_LINES = 400
 REQUIRED_FRONTMATTER_KEYS = ["domain", "expert_role", "inherits"]
 PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^<>\n]{2,}>")
 EXTENSION_GLOB_RE = re.compile(r"\*\.[\w.]+")
-SKIP_DIRS = {
-    ".git",
-    ".arena",
-    ".venv",
-    "venv",
-    "node_modules",
-    "graphify-out",
-    ".pytest_cache",
-    ".ruff_cache",
-    "__pycache__",
-}
 
 
 def compliance_key(text):
@@ -474,25 +463,8 @@ def heading_slugs(md_text):
 
 
 def _markdown_files():
-    try:
-        out = subprocess.run(
-            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.split()
-        return [
-            os.path.join(REPO_ROOT, p)
-            for p in out
-            if not SKIP_DIRS & set(p.split("/")) and os.path.exists(os.path.join(REPO_ROOT, p))
-        ]
-    except (OSError, subprocess.CalledProcessError):
-        files = []
-        for root, dirs, names in os.walk(REPO_ROOT):
-            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-            files += [os.path.join(root, n) for n in names if n.endswith(".md")]
-        return files
+    files, _ = workspace_paths(REPO_ROOT)
+    return [os.path.join(REPO_ROOT, f) for f in files if f.endswith(".md")]
 
 
 def _display_path(path):

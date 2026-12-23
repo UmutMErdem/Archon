@@ -1,8 +1,10 @@
 """Shared parsing, naming and path helpers for every Archon script."""
 
 import contextlib
+import fnmatch
 import os
 import re
+import subprocess
 import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -33,6 +35,42 @@ REQUIRED_HEADINGS = [
     "## Cross-Domain Interfaces",
 ]
 
+# Tool caches, environments, and build outputs. They hold vendored or generated files
+# (framework examples, CMake trees) whose signals do not describe the project itself.
+SKIP_DIRS = {
+    ".git",
+    ".arena",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    "graphify-out",
+    "dist",
+    "build",
+    ".pio",
+    ".pioenvs",
+    ".piolibdeps",
+}
+# Matched against a directory name or its last two path parts.
+SKIP_DIR_GLOBS = ("cmake-build-*", ".vscode/ipch")
+
+# Skill folder of each agent: (inside a project, below the user's home directory).
+# `universal` is the Agent Skills folder shared by Codex, Cursor, Gemini CLI, GitHub Copilot,
+# OpenCode, Cline, Windsurf, Zed, and others. Source: docs/agents.md of vercel-labs/skills
+# at cf40f6eb937e8ec9212250622e95d59b276f6802, checked 2026-12-23.
+AGENT_SKILL_DIRS = {
+    "universal": (".agents/skills", ".agents/skills"),
+    "claude-code": (".claude/skills", ".claude/skills"),
+    "antigravity": (".agents/skills", ".gemini/config/skills"),
+    "openclaw": (".agents/skills", ".openclaw/skills"),
+    "hermes-agent": (".agents/skills", ".hermes/skills"),
+    "codebuddy": (".codebuddy/skills", ".codebuddy/skills"),
+    "continue": (".continue/skills", ".continue/skills"),
+    "trae": (".trae/skills", ".trae/skills"),
+}
+
 INTERFACE_RE = re.compile(r"^-\s*\*\*→\s*([^*:]+?)\s*(?::\*\*|\*\*:)\s*(.*)$")
 INHERIT_PRIMARY = "$primary"
 
@@ -62,6 +100,55 @@ def write_text(path, text):
 
 def list_persona_files(personas_dir=PERSONAS_DIR):
     return sorted(f for f in os.listdir(personas_dir) if f.endswith(".md"))
+
+
+def is_skipped_path(rel_path):
+    """True if any directory in the `/`-separated relative path is a skipped directory."""
+    parts = [p for p in rel_path.split("/") if p]
+    for i, name in enumerate(parts):
+        tail = "/".join(parts[max(0, i - 1) : i + 1])
+        if name in SKIP_DIRS or any(
+            fnmatch.fnmatchcase(name, g) or fnmatch.fnmatchcase(tail, g) for g in SKIP_DIR_GLOBS
+        ):
+            return True
+    return False
+
+
+def _git_files(root):
+    """Tracked and untracked, not-ignored files under root, or None outside a git work tree."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=root,
+            capture_output=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    paths = out.decode("utf-8", errors="replace").split("\0")
+    return [p for p in paths if p and os.path.isfile(os.path.join(root, p))]
+
+
+def workspace_paths(root):
+    """Relative file and directory paths of a workspace, without skipped directories.
+
+    Inside a git work tree the listing comes from `git ls-files`, so every `.gitignore`
+    (nested ones and negations included) applies. Elsewhere it walks the tree and only
+    SKIP_DIRS / SKIP_DIR_GLOBS apply. Directory paths end with `/`.
+    """
+    files = _git_files(root)
+    if files is None:
+        files, dirs = [], set()
+        for current, subdirs, names in os.walk(root):
+            rel = os.path.relpath(current, root).replace(os.sep, "/")
+            rel = "" if rel == "." else rel + "/"
+            subdirs[:] = [d for d in subdirs if not is_skipped_path(rel + d)]
+            dirs.update(rel + d + "/" for d in subdirs)
+            files += [rel + n for n in names]
+        return files, sorted(dirs)
+    files = [f for f in files if not is_skipped_path(f.rsplit("/", 1)[0] if "/" in f else "")]
+    dirs = {f[: i + 1] for f in files for i, c in enumerate(f) if c == "/"}
+    return files, sorted(dirs)
 
 
 def list_profile_files(profiles_dir=PROFILES_DIR):

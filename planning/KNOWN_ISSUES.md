@@ -2,6 +2,20 @@
 > Bug/issue tracker. Format: KI-NNN | severity | status.
 > KI-001…KI-038 come from the 2026-10-13 full review; all were fixed on branch `fix/review-plan`. IDs KI-024 and KI-028 were not assigned.
 ---
+## KI-043 · Installer assumed Claude Code and could overwrite one skill copy with another
+**Status:** FIXED 2026-12-23 · **Severity:** medium
+**Symptom:** `install_resource.py` copied to `.claude/skills` unless `--dest` was given, so Codex, Cursor, Gemini CLI, and others never saw the skill. In repositories that ship one copy of a skill per agent (e.g. `pbakaus/impeccable`), copies with the same name replaced each other and the last one won.
+**Root cause:** The default folder was hard-coded to one agent; the copy loop did not check for repeated folder names.
+**Fix:** `--agent` (table `AGENT_SKILL_DIRS`) or `--dest` is required; repeated names stop the install and list the paths for `--path`. Covered by tests. [verified]
+
+---
+## KI-042 · detect_domain counted build outputs and tool caches as project signals
+**Status:** FIXED 2026-12-06 · **Severity:** medium
+**Symptom:** On a pure STM32 PlatformIO firmware (`stm32_new_env_sw`), `detect_domain.py` proposed `robotics.md` as Tier 2 from 5 `CMakeLists.txt` files and counted 51 `*.ino` files, all inside `.pio/` (framework examples and CMake trees). [verified] by running the script before the fix.
+**Root cause:** `scripts/detect_domain.py` kept its own skip list with `build` but not `.pio`, `.pioenvs`, `.piolibdeps`, `cmake-build-*`, or `.vscode/ipch`, and it ignored the target repo's `.gitignore`. `validate_manifesto.py` had a second, different skip list.
+**Fix:** One skip list in `scripts/archon_core.py` (`SKIP_DIRS`, `SKIP_DIR_GLOBS`, `is_skipped_path`) and a shared `workspace_paths()`: inside a git work tree it lists files with `git ls-files --cached --others --exclude-standard`, so every `.gitignore` applies; elsewhere it walks the tree with the skip list. Both scripts use it. Tests: build-output workspace yields no signals, `.gitignore` is honored. After the fix the STM32 repo shows only `embedded_iot.md` (`platformio.ini`), Tier 2 none. [verified]
+
+---
 ## KI-041 · Installer recorded user-level installs with a long `../` path
 **Status:** FIXED 2026-12-06 · **Severity:** low
 **Symptom:** `install_resource.py --dest ~/.claude/skills` wrote the location into AGENTS.md as `../../../../../../../../.claude/skills/`. [verified] by the first real user-level install on 2026-12-06.

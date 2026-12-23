@@ -12,6 +12,7 @@ Senior AI-governance and developer-tooling architect. Adversarial on cross-file 
 - Every `## Compliance & Standards` bullet starts with an ID from column 1 of a `compliance.md` table (` / ` joins several IDs). Non-normative guides go in the `Practices & Guidelines` table.
 - Every validator finding except persona size is an error. Do not add warning-only checks.
 - Scripts that write into a target project never overwrite existing files without `--force`, and never install packages without an explicit flag.
+- Scripts and engine rules work with any AI agent on Windows, macOS, and Linux: no agent-specific default path, no shell-specific command.
 - Personas stay vendor-neutral; a single tool's, fabricator's, or region's values go into a profile, each Values row with a Source and a Checked date.
 - No machine-specific paths (`d:/…`, `file:///`) in any tracked file.
 
@@ -24,6 +25,7 @@ Senior AI-governance and developer-tooling architect. Adversarial on cross-file 
 | [resources.md](../resources.md) | Third-party agent resources with risk and target personas (D-012) |
 | [detection_signals.md](../detection_signals.md) | Persona registry and detection heuristics |
 | [compliance.md](../compliance.md) | Canonical standard IDs |
+| `scripts/find_resource.py`, `skill_scan.py`, `install_resource.py` | Find, inspect, and install agent skills for a need (D-015) |
 | `scripts/archon_core.py` | Shared parsing, registry loading, label resolution |
 | `scripts/validate_manifesto.py` | Gatekeeper for all of the above |
 

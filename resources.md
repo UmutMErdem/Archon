@@ -104,6 +104,12 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 | R-75 | Browser Harness | cli | [browser-use/browser-harness](https://github.com/browser-use/browser-harness) | MIT | high | qa_testing.md, web_mobile_apps.md | Agent control of the user's running, signed-in Chrome; prefer Playwright MCP (R-27) with its separate profile for tests | 2026-12-23 |
 | R-76 | n8n-MCP | mcp | [czlonkowski/n8n-mcp](https://github.com/czlonkowski/n8n-mcp) | MIT | high | devops.md, data_engineering.md, erp_enterprise.md | Builds, validates, and tests n8n workflows; it can change every live workflow its API key reaches, so use a staging instance | 2026-12-23 |
 | R-77 | career-ops | app | [career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops) | MIT | medium | personal | Job search: scores postings, adapts the CV, drafts applications, never sends them | 2026-12-23 |
+| R-78 | Academic Research Skills | plugin | [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) | CC-BY-NC-4.0 | high | ai_ml.md, technical_writing.md | Literature review, source and citation checks, and a simulated peer review; non-commercial use only. The plugin hooks every write, edit, and shell call, and optional checks send text to other model providers | 2026-12-23 |
+| R-79 | Arena | skill | [Jakeschincariol/arena-skill](https://github.com/Jakeschincariol/arena-skill) | MIT | medium | any | Tournament of subagents over one task when normal attempts keep failing; expensive (91 subagent calls with `--quick`, 595 by default), so agree on the size first | 2026-12-23 |
+| R-80 | Task Observer | skill | [rebelytics/one-skill-to-rule-them-all](https://github.com/rebelytics/one-skill-to-rule-them-all) | CC-BY-4.0 | high | personal | Logs corrections and repeated work in every session and proposes skill updates for review; pays off with a large skill library, needs a session-start hook | 2026-12-23 |
+| R-81 | Supabase MCP | mcp | [supabase/mcp](https://github.com/supabase/mcp) | Apache-2.0 | high | db_architect.md, web_mobile_apps.md | Schema, query, and configuration access for projects on Supabase; connect a development project, not production data | 2026-12-23 |
+| R-82 | Unlimited OCR | cli | [baidu/Unlimited-OCR](https://github.com/baidu/Unlimited-OCR) | MIT | medium | data_engineering.md, ai_ml.md, llm_applications.md | Parses documents of dozens to hundreds of pages in one pass; needs an NVIDIA GPU and runs model code from its Hugging Face repository (`trust_remote_code`). PaddleOCR (R-36) is the lighter choice | 2026-12-23 |
+| R-83 | Frugon | cli | [Rodiun/frugon](https://github.com/Rodiun/frugon) | MIT | high | llm_applications.md | Finds LLM calls that a cheaper model could serve, from local request logs. Analysis is offline; `capture` proxies model traffic and `--measure` sends sampled prompts to the providers you configure | 2026-12-23 |
 
 ## Install Methods
 
@@ -188,6 +194,12 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | R-75 | manual | 7e378be413d4d16eefd72b7592453b8d5cafea17 | - |
 | R-76 | manual | b633d400451723bcf6a14b2e95122b60fd51c522 | - |
 | R-77 | manual | bbbdcc62ebb025d089e1a3fcf8dc863130cc201d | - |
+| R-78 | manual | 0d9b09564fc85049a959973f3199411fadad7628 | - |
+| R-79 | copy | df07b8e518e10cdecd8cd7712d9958b6f396250e | skills/arena |
+| R-80 | manual | b7563257b82723a5c5a9f30b20a06999953f7077 | - |
+| R-81 | manual | f3e9cf1d11165998acdf5bc9b54a62ea2008cbd1 | - |
+| R-82 | manual | 8dd699a59e36ed1eba6c28ba7d6f17e73fb0f925 | - |
+| R-83 | manual | 21a2955cb1edaf84c80d69c172271dec12fdb3cb | - |
 
 ## Not listed
 
@@ -195,10 +207,12 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 |---|---|
 | Ghost Downloader 3 | Advertised for bypassing bot detection |
 | "Watermarks Remover" skill | Meant to hide that text came from an AI; no verifiable repository |
-| "Day Trader" skill pack | No verifiable repository; trading guidance is outside Archon's scope |
-| "Academic Research Skills" | The advertised repository could not be found |
-| "Unlimited OCR" (Baidu) | Model could not be identified; PaddleOCR (R-36) is Baidu's open OCR project |
-| BLA, ReClarity | No repositories found |
+| Day Trader skills | Trading guidance is outside Archon's scope |
+| BLA, ReClarity | BLA weaves decoy code into the project's own source, which harms maintenance and review; ReClarity (21 stars at review time) only undoes BLA |
+| AI Website Cloner Template | Rebuilds other sites with their content and assets, a copyright risk; design-extract (R-74) reads a design system without copying the site |
+| prompts.chat | Generic role prompts; overlaps the personas without their sources and standards |
+| AppFlowy, Cal.com, OpenProject, OpenWhispr, Cap, VoiceStudio, Chatwoot, Open Generative AI | End-user applications; an agent does not work better in a project because of them |
+| Miro | Hosted product; diagram-design (R-24) produces diagrams as files in the project |
 | Harness² | Research framework for benchmark runs (Linux, Python 3.12), not an agent resource for a project |
 | napkin | No commits since 2026-02; a mistake log per repository duplicates KNOWN_ISSUES.md and agent memory |
 | agency-agents | Hundreds of role prompts; overlaps Archon's personas without their sources, standards, and severities |
@@ -210,4 +224,4 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | tlk-hex | 18 stars and a non-standard license at review time |
 | Google Stitch, Nano Banana 2 | Hosted products, nothing to download |
 | Prompt packs sent by DM (animations, drone POV, image styles, CV, security prompts, command lists) | No public source |
-| App stack services (Supabase, Vercel, Stripe, Clerk, Sentry, …) | Project services, already covered by persona toolchains |
+| App stack services (Vercel, Stripe, Clerk, Sentry, …) | Project services, already covered by persona toolchains |

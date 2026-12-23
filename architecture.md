@@ -11,6 +11,7 @@ This document is the index for the Archon execution engine. Read each module in 
 | Phase 0 | [architecture/00_detection.md](architecture/00_detection.md) | Domain detection, persona loading, discovery questions, and tier system |
 | Phase 0.5 | [architecture/05_orchestration.md](architecture/05_orchestration.md) | Multi-persona orchestration, conflict resolution, and inheritance |
 | Phase 0.6–0.7 | [architecture/06_maintenance.md](architecture/06_maintenance.md) | Incremental updates, scope control, and deferred analysis |
+| Phase 0.8 | [architecture/07_expertise.md](architecture/07_expertise.md) | Checking persona rules at primary sources, lessons from projects, promotion with approval |
 
 ## Output Specification
 
@@ -30,6 +31,7 @@ This document is the index for the Archon execution engine. Read each module in 
 | `profiles/*.md` | Tool, vendor, and region bindings for personas (EDA tool, fabricator, sourcing region); loaded in Phase 0 Step 2b |
 | [PROFILE_TEMPLATE.md](PROFILE_TEMPLATE.md) | Blueprint for creating new profiles |
 | [resources.md](resources.md) | Third-party agent resources (skills, plugins, MCP servers, CLIs) with risk and target personas; recommended in Phase 0 Step 2c |
+| `expertise/*.md` | Checked persona rules, corrections, and lessons; written by `scripts/expertise.py` (Phase 0.8) |
 
 ---
 

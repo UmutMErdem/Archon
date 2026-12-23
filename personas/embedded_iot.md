@@ -43,7 +43,7 @@ inherits: "none"
 ### Performance Budget
 - **Flash usage (% of device Flash):** Measure: linker map file or `arm-none-eabi-size` on every CI build. Reference: ≤ 80 % used; each image ≤ 50 % when dual-bank OTA is required (both slots must fit).
 - **Stack headroom (% free per task):** Measure: RTOS high-water marks (`uxTaskGetStackHighWaterMark`, Zephyr `thread_analyzer`) after a worst-case test run. Reference: ≥ 20 % free per task (common RTOS sizing practice).
-- **Interrupt latency (µs):** Measure: GPIO toggle in the handler + logic analyzer, or SEGGER SystemView. Reference: Cortex-M3/M4 hardware entry is 12 cycles; the project's deadline per ISR governs the handler body.
+- **Interrupt latency (µs):** Measure: GPIO toggle in the handler + logic analyzer, or SEGGER SystemView. Reference: Cortex-M3/M4 hardware entry takes up to 12 cycles with zero wait states (Cortex-M4F up to 29 with an active FPU context and lazy stacking off); the project's deadline per ISR governs the handler body.
 - **Current per power mode (µA / mA):** Measure: power analyzer (Nordic PPK2, Joulescope, Otii) per mode. Reference: MCU datasheet value for that mode is the floor; board-level deep sleep is project-defined by the battery-life target.
 - **Watchdog timeout (ms):** Measure: configuration + forced-hang test. Reference: project-defined (longer than the worst-case loop/task period, shorter than the safe-state deadline).
 - **Communication throughput (kbps):** Measure: bus analyzer or end-to-end payload timing. Reference: project-defined (sensor rate × payload size + protocol overhead).
@@ -61,7 +61,7 @@ inherits: "none"
 - RoHS / REACH (materials)
 - IEC 60730 (household appliance safety — if applicable)
 - ETSI EN 303 645 (consumer IoT cybersecurity baseline)
-- EN 18031 (RED Delegated Act cybersecurity for radio equipment — EU, mandatory since 2025-08-01)
+- EN 18031 (harmonised standard for the RED cybersecurity requirements of Delegated Regulation (EU) 2022/30, which apply since 2025-08-01; the standard is voluntary, and gives no presumption of conformity if users may skip setting a password)
 - EU Cyber Resilience Act (SBOM, vulnerability handling, security updates for the support period — EU market)
 
 ## Common Pitfalls

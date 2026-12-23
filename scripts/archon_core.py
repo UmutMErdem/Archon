@@ -11,6 +11,7 @@ import sys
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PERSONAS_DIR = os.path.join(REPO_ROOT, "personas")
 PROFILES_DIR = os.path.join(REPO_ROOT, "profiles")
+EXPERTISE_DIR = os.path.join(REPO_ROOT, "expertise")
 SIGNALS_PATH = os.path.join(REPO_ROOT, "detection_signals.md")
 COMPLIANCE_PATH = os.path.join(REPO_ROOT, "compliance.md")
 RESOURCES_PATH = os.path.join(REPO_ROOT, "resources.md")

@@ -26,6 +26,7 @@ Senior AI-governance and developer-tooling architect. Adversarial on cross-file 
 | [detection_signals.md](../detection_signals.md) | Persona registry and detection heuristics |
 | [compliance.md](../compliance.md) | Canonical standard IDs |
 | `scripts/find_resource.py`, `skill_scan.py`, `install_resource.py` | Find, inspect, and install agent skills for a need (D-015) |
+| `expertise/*.md` | Checked rules and lessons per persona, written only by `scripts/expertise.py` (D-016) |
 | `scripts/archon_core.py` | Shared parsing, registry loading, label resolution |
 | `scripts/validate_manifesto.py` | Gatekeeper for all of the above |
 

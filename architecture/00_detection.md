@@ -10,7 +10,7 @@ Inspect the workspace files (extensions, frameworks, config files, folder names)
 Use the file/config/folder signals in **[detection_signals.md](../detection_signals.md)** to infer the domain automatically. Only fall back to the question above if no signal matches. When signals point to multiple domains (e.g., `Dockerfile` + `*.sol`), treat the strongest/most-specific signal as the primary domain and invoke Phase 0.5 for the rest. Signals in the **Weak Signals** column never select a domain on their own.
 
 ### Step 2 — Load the Matching Persona File
-Read the corresponding persona file from the `personas/` directory. See the full routing table in **[detection_signals.md](../detection_signals.md)**.
+Load the persona with `python <ARCHON_ROOT>/scripts/expertise.py load <persona> --tier <1|2>`. It prints the file from `personas/` together with corrections and lessons from earlier work (Phase 0.8, [07_expertise.md](07_expertise.md)). See the full routing table in **[detection_signals.md](../detection_signals.md)**.
 
 If no persona file matches, adopt the closest senior architect role and apply the general structure in [files_spec.md](files_spec.md) and [PERSONA_TEMPLATE.md](../PERSONA_TEMPLATE.md). To create and register a brand-new domain persona, run `python <ARCHON_ROOT>/scripts/create_persona.py` (it follows the registration steps documented at the top of the template).
 
@@ -61,8 +61,10 @@ When multiple personas are detected or loaded, classify them by tier to control 
 | Tier | Role | Count | Loading Behavior |
 |---|---|---|---|
 | **Tier 1 (Primary)** | Project's core domain | Exactly 1 | Fully loaded — all sections, rules, and focus areas active |
-| **Tier 2 (Supporting)** | Directly contributes to the project | 0–3 | Loaded on demand — focus areas and cross-domain interfaces active, discovery questions skipped |
+| **Tier 2 (Supporting)** | Directly contributes to the project | 0–3 | Hard Rules and cross-domain interfaces loaded, everything else as a list of titles; discovery questions skipped |
 | **Tier 3 (Advisory)** | Referenced for standards/compliance only | 0–N | Not loaded into context — only consulted for compliance tables and cross-domain interface contracts |
+
+**Reading Tier 2 topics:** before you write a finding, a decision, or a design value in a Tier 2 domain, load the matching topics with `expertise.py load <persona> --topic <text>` (`--topic pitfalls` for all pitfalls). A title alone is never the basis of a finding. Without Python, read the persona's `## Hard Rules`, `## Cross-Domain Interfaces`, and headings first, then the sections you need, and check `expertise/<persona>.md` for corrections.
 
 **Tier assignment rules:**
 1. The domain with the strongest detection signal → Tier 1. Weak signals never select Tier 1.

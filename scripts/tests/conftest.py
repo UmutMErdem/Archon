@@ -6,6 +6,14 @@ import pytest
 from archon_core import REPO_ROOT
 
 
+@pytest.fixture(autouse=True)
+def isolated_home(tmp_path_factory, monkeypatch):
+    """No test may reach the user's real skill folders, whatever the code under test does."""
+    home = str(tmp_path_factory.mktemp("home"))
+    monkeypatch.setenv("HOME", home)
+    monkeypatch.setenv("USERPROFILE", home)
+
+
 @pytest.fixture
 def repo_copy(tmp_path):
     """Copy of the manifesto data files (not scripts) that tests may mutate."""

@@ -25,7 +25,12 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 - Every persona has a `## Hard Rules` section (MUST/NEVER with KNOWN_ISSUES severity), Detect/Fix pitfalls, measured performance budgets with sourced references, and a System Mapping example row; enforced by the validator (DEPTH).
 - `compliance.md`: EU Cyber Resilience Act, NIS2, DORA, EN 18031, SLSA, SBOM, OpenTelemetry, ISO/IEC 42001, and tables for LLM applications, automotive, and medical device software.
 
+### Fixed
+- Audit of all scripts and instructions: KI-044 to KI-050 (installer and scanner, domain detection, bootstrap, persona generator, validator, Phase 0 wording, test isolation).
+
 ### Changed
+- Domain detection is about six times faster on large folders, and Phase 0 no longer loads the whole of `resources.md` (F-18 to F-20).
+- Validator: new error categories BULLET and PATH; persona frontmatter accepts only `domain`, `expert_role`, `inherits`.
 - `install_resource.py` requires `--agent` or `--dest`; it no longer defaults to `.claude/skills` (KI-043).
 - Risk level **high** also covers resources that control physical hardware; Claude SEO (R-32) is re-rated to medium (D-014).
 - Persona size limit raised from 200 to 400 lines; template section ranges widened; Hard Rules may be conditional with `(if <trigger>)` (D-009).

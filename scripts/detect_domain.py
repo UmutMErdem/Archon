@@ -10,6 +10,7 @@ import fnmatch
 import os
 import re
 import sys
+from collections import Counter
 
 from archon_core import (
     PERSONAS_DIR,
@@ -31,24 +32,40 @@ def patterns(cell):
     return out
 
 
-def match_count(pattern, files, dirs):
-    if pattern.endswith("/"):
-        return sum(1 for d in dirs if d == pattern or d.endswith("/" + pattern))
+def name_index(files):
+    """(count per name, count per `.suffix`, count per lowercase `.suffix`)."""
+    names = Counter(f.rsplit("/", 1)[-1] for f in files)
+    exact, lower = Counter(), Counter()
+    for name, n in names.items():
+        for i, c in enumerate(name):
+            if c == ".":
+                exact[name[i:]] += n
+                lower[name[i:].lower()] += n
+    return names, exact, lower
+
+
+def match_count(pattern, files, dirs, index):
     if "/" in pattern:
-        return sum(
-            1
-            for f in files
-            if fnmatch.fnmatchcase(f, pattern) or fnmatch.fnmatchcase(f, "*/" + pattern)
-        )
-    return sum(1 for f in files if fnmatch.fnmatchcase(f.rsplit("/", 1)[-1], pattern))
+        match = re.compile(fnmatch.translate(pattern)).match
+        nested = re.compile(fnmatch.translate("*/" + pattern)).match
+        return sum(1 for p in (dirs if pattern[-1] == "/" else files) if match(p) or nested(p))
+    names, exact, lower = index
+    if re.fullmatch(r"\*(\.[\w-]+)+", pattern):
+        # CAD and Windows tools write `PART.STEP`; `*.S` keeps its case, because `.s` differs.
+        return (lower if pattern == pattern.lower() else exact)[pattern[1:]]
+    if not set("*?[") & set(pattern):
+        return names[pattern]
+    match = re.compile(fnmatch.translate(pattern)).match
+    return sum(n for name, n in names.items() if match(name))
 
 
 def score(root, registry):
     files, dirs = workspace_paths(root)
+    index = name_index(files)
     results = {}
     for pf, row in registry.items():
-        strong = {p: match_count(p, files, dirs) for p in patterns(row["signals"])}
-        weak = {p: match_count(p, files, dirs) for p in patterns(row["weak"])}
+        strong = {p: match_count(p, files, dirs, index) for p in patterns(row["signals"])}
+        weak = {p: match_count(p, files, dirs, index) for p in patterns(row["weak"])}
         results[pf] = {
             "strong": sum(strong.values()),
             "weak": sum(weak.values()),

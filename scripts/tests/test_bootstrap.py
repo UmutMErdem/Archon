@@ -1,5 +1,10 @@
 import io
+import os
+import subprocess
+import sys
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 import bootstrap_target as bt
 from archon_core import read_text
@@ -110,3 +115,59 @@ def test_profiles_listed_with_their_base(tmp_path):
     assert section.index("sourcing_base.md") < section.index("sourcing_tr.md")
     assert "eda_kicad.md" in section and "last verified 20" in section
     assert section.count("sourcing_base.md") == 1
+
+
+@patch("subprocess.run")
+def test_a_helper_already_in_the_target_is_not_executed(mock_run, tmp_path):
+    mock_run.return_value = MagicMock(returncode=0, stdout="x")
+    (tmp_path / "scripts").mkdir()
+    own = tmp_path / "scripts" / "graphify_helper.py"
+    own.write_text("raise SystemExit('not ours')\n", encoding="utf-8")
+    (tmp_path / ".gitignore").write_bytes("# Çıktı\n".encode("cp1254"))
+    assert run(tmp_path, "--graphify") == 0
+    assert str(tmp_path) not in mock_run.call_args[0][0][1]
+    assert (tmp_path / ".gitignore").read_bytes().endswith(b"graphify-out/\n")
+
+
+def test_help_does_not_prompt(capsys):
+    with pytest.raises(SystemExit) as e:
+        bt.main(["--help"])
+    out = capsys.readouterr().out
+    assert e.value.code == 0 and "Target project workspace path" not in out
+
+
+def test_supporting_personas_are_unique_and_limited(tmp_path):
+    names = ["devops.md", "devops.md", "api_design.md", "qa_testing.md"]
+    assert run(tmp_path, *(a for n in names for a in ("--supporting", n))) == 0
+    assert (tmp_path / "AGENTS.md").read_text(encoding="utf-8").count("personas/devops.md") == 1
+    with pytest.raises(SystemExit):
+        run(tmp_path, *(a for n in [*names, "robotics.md"] for a in ("--supporting", n)))
+
+
+def test_file_as_target_and_unwritable_file(tmp_path, capsys):
+    (tmp_path / "f").write_text("x", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        run(tmp_path / "f")
+    (tmp_path / "AGENTS.md").mkdir()
+    assert run(tmp_path, "--force") == 1
+    assert "Stopped:" in capsys.readouterr().out
+
+
+def test_version_snapshot_names_commit_and_branch(tmp_path):
+    def git(*args):
+        user = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run(["git", *user, *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q", "-b", "trunk")
+    git("commit", "-q", "--allow-empty", "-m", "x")
+    assert run(tmp_path) == 0
+    state = (tmp_path / "PROJECT_STATE.md").read_text(encoding="utf-8")
+    assert "| Branch | trunk |" in state and "| Git commit | N/A |" not in state
+
+
+def test_piped_input_is_utf8(tmp_path):
+    lines = f"{tmp_path / 'klasör-Şı'}\n1\n\nn\n"
+    script = os.path.join(bt.REPO_ROOT, "scripts", "bootstrap_target.py")
+    env = {**os.environ, "PYTHONIOENCODING": "cp1254", "PYTHONUTF8": "0"}
+    done = subprocess.run([sys.executable, script], input=lines.encode(), env=env, check=False)
+    assert done.returncode == 0 and (tmp_path / "klasör-Şı" / "AGENTS.md").exists()

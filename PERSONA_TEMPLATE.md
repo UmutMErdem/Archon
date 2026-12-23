@@ -36,8 +36,8 @@ HOW TO USE THIS TEMPLATE
 
 ## Hard Rules
 <!-- 5–12 non-negotiable rules the auditor enforces in this domain. A violation is logged in
-KNOWN_ISSUES.md with the severity after the arrow. Security and physical-safety rules are always
-critical. A rule that only applies to some projects starts with "(if <trigger>)", e.g.
+KNOWN_ISSUES.md with the severity after the arrow. A rule whose violation can by itself injure
+someone, give access, or expose data is critical. A rule that only applies to some projects starts with "(if <trigger>)", e.g.
 "**MUST** (if mains voltage) ..."; see the Applicability rule in architecture/rules.md.
 Format: - **MUST** | **NEVER** <rule> → critical | high | medium | low -->
 - **MUST** <rule that is required in every project of this domain> → <severity>

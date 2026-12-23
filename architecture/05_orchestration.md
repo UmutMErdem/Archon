@@ -7,7 +7,7 @@ If the project spans multiple domains (e.g., IoT firmware + Hardware Design + We
 - **Secondary Personas (Domain Specialists):** Identify and load supporting personas (e.g., `personas/web_mobile_apps.md` for the web dashboard, `personas/cybersecurity.md` for threat modeling, `personas/devops.md` for IaC).
 
 ### 2. Context-Switching & Workspace Analysis
-- Adopt the specific focus areas, discovery questions, and rules of the relevant persona when analyzing distinct folders, components, or files matching that domain.
+- Adopt the focus areas and rules of the relevant persona (discovery questions: Tier 1 only) when analyzing distinct folders, components, or files matching that domain.
 
 ### 3. Merging Outputs
 Instead of creating redundant file sets, merge inputs from all active personas into a single set of files:

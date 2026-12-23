@@ -110,6 +110,16 @@ Third-party skills, plugins, MCP servers, and CLIs that an AI agent can install 
 | R-81 | Supabase MCP | mcp | [supabase/mcp](https://github.com/supabase/mcp) | Apache-2.0 | high | db_architect.md, web_mobile_apps.md | Schema, query, and configuration access for projects on Supabase; connect a development project, not production data | 2026-12-23 |
 | R-82 | Unlimited OCR | cli | [baidu/Unlimited-OCR](https://github.com/baidu/Unlimited-OCR) | MIT | medium | data_engineering.md, ai_ml.md, llm_applications.md | Parses documents of dozens to hundreds of pages in one pass; needs an NVIDIA GPU and runs model code from its Hugging Face repository (`trust_remote_code`). PaddleOCR (R-36) is the lighter choice | 2026-12-23 |
 | R-83 | Frugon | cli | [Rodiun/frugon](https://github.com/Rodiun/frugon) | MIT | high | llm_applications.md | Finds LLM calls that a cheaper model could serve, from local request logs. Analysis is offline; `capture` proxies model traffic and `--measure` sends sampled prompts to the providers you configure | 2026-12-23 |
+| R-84 | SkillSpector | cli | [NVIDIA/SkillSpector](https://github.com/NVIDIA/SkillSpector) | Apache-2.0 | high | cybersecurity.md, llm_applications.md | Scans an agent skill for prompt injection, data theft, and unsafe code before it is installed. The default scan sends skill text to the configured model provider; `--no-llm` stays static, apart from package lookups at OSV.dev. Its verdict is a lead, not proof: it also scores harmless skills as critical | 2026-12-23 |
+| R-85 | Turkish Anti-AI Skill | skill | [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill) | MIT | low | technical_writing.md | Writes and edits Turkish text without translated sentence patterns, checks TDK spelling, and keeps technical terms and facts unchanged | 2026-12-23 |
+| R-86 | Obsidian Skills | skill | [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) | MIT | medium | personal | Obsidian's own guides for its Markdown, Bases, and Canvas files; `obsidian-cli` and `obsidian-headless` drive the app and its sync, so pick single ones with `--skill`, e.g. `obsidian-markdown` | 2026-12-23 |
+| R-87 | Rust Skills | skill | [leonardomso/rust-skills](https://github.com/leonardomso/rust-skills) | MIT | low | systems_programming.md | 268 short rules for idiomatic, safe, and fast Rust (2024 edition) | 2026-12-23 |
+| R-88 | Go Skills | skill | [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | MIT | low | systems_programming.md, api_design.md | 46 guides for production Go: testing, concurrency, security, observability; pick single ones with `--skill`, e.g. `golang-concurrency` | 2026-12-23 |
+| R-89 | KubeShark | skill | [LukasNiessen/kubernetes-skill](https://github.com/LukasNiessen/kubernetes-skill) | MIT | low | devops.md, cloud_architecture.md | Kubernetes manifests with security contexts, narrow RBAC, resource limits, and current APIs | 2026-12-23 |
+| R-90 | Compose Performance Skills | skill | [skydoves/compose-performance-skills](https://github.com/skydoves/compose-performance-skills) | Apache-2.0 | low | mobile_native.md | 26 guides for Jetpack Compose: recomposition, stability, lists, R8, and measurement; pick single ones with `--skill` | 2026-12-23 |
+| R-91 | Ghidra MCP | mcp | [bethington/ghidra-mcp](https://github.com/bethington/ghidra-mcp) | Apache-2.0 | medium | cybersecurity.md, systems_programming.md, embedded_iot.md | Lets an agent read and annotate a program open in Ghidra (R-20); needs the exact Ghidra version of its release and Java 25. Keep it on loopback and leave script execution off | 2026-12-23 |
+| R-92 | FreeCAD Robust MCP | mcp | [spkane/freecad-addon-robust-mcp-server](https://github.com/spkane/freecad-addon-robust-mcp-server) | Apache-2.0 | medium | mechanical_cad.md | Builds and edits FreeCAD models and macros; the bridge runs Python with the user's file and network rights, so stop it when it is not needed | 2026-12-23 |
+| R-93 | TIA Portal MCP | mcp | [bulaofen0036-coder/TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) | MIT | high | automation.md | Creates and changes Siemens TIA Portal V20/V21 projects, PLC blocks, and WinCC screens through a prebuilt executable; write approval is left to the MCP client, so work on a copy of the project and review it before any download to a PLC | 2026-12-23 |
 
 ## Install Methods
 
@@ -200,6 +210,16 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | R-81 | manual | f3e9cf1d11165998acdf5bc9b54a62ea2008cbd1 | - |
 | R-82 | manual | 8dd699a59e36ed1eba6c28ba7d6f17e73fb0f925 | - |
 | R-83 | manual | 21a2955cb1edaf84c80d69c172271dec12fdb3cb | - |
+| R-84 | manual | c41a67a6e4a1832d0af964e4880f3f930863f602 | - |
+| R-85 | copy | 2abf2ffbba4392109dac78d510265859febd2c4e | skills |
+| R-86 | copy | 43d0e1faa2c671b07264cfd5e2406d6f5745eba5 | plugins/obsidian/skills |
+| R-87 | copy | 0e94a9e517cb2539bfd30694f5d785f610c27374 | . |
+| R-88 | copy | 545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf | skills |
+| R-89 | copy | 34f93c1e409156958cc7c410ab1aa88ab512f10f | . |
+| R-90 | copy | 1b32f81724c0d71fe9ef093ca44697f559fdab6e | . |
+| R-91 | manual | 19c36f19df7175efed0c190f25ca6d7921809886 | - |
+| R-92 | manual | beddb6aed03cb43847e425731d8c58cd0befa3d6 | - |
+| R-93 | manual | 94f4f44245b796b9088cd0c0c806f4731e526962 | - |
 
 ## Not listed
 
@@ -225,3 +245,6 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | Google Stitch, Nano Banana 2 | Hosted products, nothing to download |
 | Prompt packs sent by DM (animations, drone POV, image styles, CV, security prompts, command lists) | No public source |
 | App stack services (Vercel, Stripe, Clerk, Sentry, …) | Project services, already covered by persona toolchains |
+| BetterSPICE | Commons Clause license, not open source; `spice` in kicad-happy (R-41) runs on ngspice |
+| dotnet-skills | 299 skills in one repository, and one pipes a download into a shell |
+| turkce-humanizer | Same purpose as Turkish Anti-AI Skill (R-85) |

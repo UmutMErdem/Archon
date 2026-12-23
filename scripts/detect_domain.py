@@ -18,18 +18,9 @@ from archon_core import (
     read_text,
     resolve_domain_to_persona_file,
     setup_utf8,
+    workspace_paths,
 )
 
-SKIP_DIRS = {
-    ".git",
-    "node_modules",
-    ".venv",
-    "venv",
-    "__pycache__",
-    "graphify-out",
-    "dist",
-    "build",
-}
 MAX_TIER2 = 3
 
 
@@ -38,17 +29,6 @@ def patterns(cell):
     for token in re.findall(r"`([^`]+)`", cell):
         out += [p.strip() for p in re.split(r",\s*", token) if p.strip()]
     return out
-
-
-def workspace_paths(root):
-    files, dirs = [], []
-    for current, subdirs, names in os.walk(root):
-        subdirs[:] = [d for d in subdirs if d not in SKIP_DIRS]
-        rel = os.path.relpath(current, root).replace(os.sep, "/")
-        rel = "" if rel == "." else rel + "/"
-        dirs += [rel + d + "/" for d in subdirs]
-        files += [rel + n for n in names]
-    return files, dirs
 
 
 def match_count(pattern, files, dirs):

@@ -18,7 +18,10 @@ known-first-party = [
     "calculate_complexity",
     "create_persona",
     "detect_domain",
+    "find_resource",
     "graphify_helper",
+    "install_resource",
+    "skill_scan",
     "sync_matrix",
     "validate_manifesto",
 ]

@@ -1,3 +1,8 @@
+import shutil
+import subprocess
+
+import pytest
+
 import detect_domain as dd
 from archon_core import load_registry
 
@@ -75,3 +80,39 @@ def test_tier2_limit_and_case_sensitivity(tmp_path):
 
 def test_not_a_directory(tmp_path, capsys):
     assert dd.main([str(tmp_path / "missing")]) == 2
+
+
+BUILD_OUTPUT = (
+    ".pio/libdeps/nucleo/Lib/examples/Blink/Blink.ino",
+    ".pio/build/nucleo/CMakeLists.txt",
+    ".pioenvs/nucleo/CMakeLists.txt",
+    ".piolibdeps/Lib/examples/Demo/Demo.ino",
+    "cmake-build-debug/CMakeLists.txt",
+    ".vscode/ipch/abc/CMakeLists.txt",
+    "build/CMakeLists.txt",
+)
+
+
+def test_build_outputs_produce_no_signals(tmp_path):
+    make(tmp_path, *BUILD_OUTPUT)
+    results = dd.score(str(tmp_path), load_registry())
+    assert all(r["strong"] == 0 and r["weak"] == 0 for r in results.values())
+
+
+def test_platformio_firmware_ignores_vendored_examples(tmp_path, capsys):
+    make(tmp_path, "platformio.ini", "src/main.cpp", "include/board.h", *BUILD_OUTPUT)
+    assert dd.main([str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "Tier 1: embedded_iot.md" in out
+    assert "Tier 2: -" in out
+    assert "robotics.md" not in out and "*.ino" not in out
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
+def test_gitignore_of_target_repo_is_honored(tmp_path, capsys):
+    make(tmp_path, "platformio.ini", "gen/CMakeLists.txt", "keep/CMakeLists.txt")
+    (tmp_path / ".gitignore").write_text("gen/\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    results = dd.score(str(tmp_path), load_registry())
+    assert results["embedded_iot.md"]["strong"] == 1
+    assert results["robotics.md"]["strong"] == 1  # keep/ is untracked but not ignored

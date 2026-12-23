@@ -101,3 +101,21 @@
 - [x] Install Methods table: 40 rows pinned to commit SHAs, 10 `copy`, 30 `manual`
 - [x] `scripts/install_resource.py` with per-resource confirmation, high-risk ID check, safe extraction, AGENTS.md record
 - [x] Validator check and tests
+
+## M-013 · Second resource review
+**Priority:** P2
+**Status:** ~~DONE (2026-12-23)~~
+**Goal:** Review a second set of links (repositories, three videos, two catalogs, one article) and add what helps (D-014).
+**Tasks:**
+- [x] Check about 70 candidates on GitHub; add R-41 to R-77, list the rejected ones with reasons
+- [x] `--skill` filter in `install_resource.py` with tests
+- [x] Compare six AI-engineering topics with `llm_applications.md` and `ai_ml.md`; fill the gaps
+
+## M-014 · Need-driven skill discovery for any agent
+**Priority:** P1
+**Status:** ~~DONE (2026-12-23)~~
+**Goal:** Any agent on any platform finds, inspects, and installs the skills a project needs without the user supplying links (D-015).
+**Tasks:**
+- [x] `find_resource.py`, `skill_scan.py`, `install_resource.py --agent / --scope / --repo`
+- [x] Phase 0 Step 2c rewritten; install policy, README, and CI matrix updated
+- [x] Tests; read-only trial on a firmware and a PCB project

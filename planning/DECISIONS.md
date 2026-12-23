@@ -1,6 +1,20 @@
 # DECISIONS.md
 > Design/architecture decision log. Newest first.
 ---
+## D-015 · Archon finds skills by need, for any agent
+**Date:** 2026-12-23
+**Decision:** Phase 0 Step 2c no longer only filters `resources.md`. The agent names one to three needs, and `scripts/find_resource.py` looks at installed skills, then `resources.md`, then GitHub. `--inspect` and `install_resource.py --repo` handle repositories outside the registry: pinned commit, static scan (`skill_scan.py`), confirmation, record in AGENTS.md. `install_resource.py` requires `--agent` or `--dest`; CI also runs on Windows and macOS.
+**Rationale:** The user should not have to collect links, and other users of this repository work in other domains with other agents. A hand-kept list cannot cover every need, and `.claude/skills` as the default was wrong for every agent but one. GitHub was chosen because its search API is documented and open; skills.sh disallows automated access to `/api/` in robots.txt, so the agent uses that site's own CLI instead. Three query forms per need are used because "kicad skill" alone misses kicad-happy, the strongest KiCad result.
+**Impact:** `resources.md` is now the reviewed shortlist, not the limit of what can be found. The static scan reports facts and a minimum risk; it cannot prove a skill safe, so reading it and the user's approval stay mandatory. Without `GITHUB_TOKEN`, GitHub allows 10 searches a minute (three per need) and 60 other requests an hour (two per repository looked at), so give at most three needs per run and expect three to six runs an hour.
+
+---
+## D-014 · Single-skill installs and hardware control as high risk
+**Date:** 2026-12-23
+**Decision:** `install_resource.py` gets `--skill <name>` (repeatable, one resource per call) to copy only named skill folders. The **high** risk level now also covers resources that control physical hardware (flash, reset, halt, serial commands). 37 resources were added (R-41 to R-77) and R-32 was re-rated from low to medium because it now bundles hooks and scripts.
+**Rationale:** Collections such as R-42 hold 150 skills, and each installed skill puts its description into every session's context; copying all of them costs more than it helps. A debugger or serial MCP keeps data local, so it was only medium by the old definition, yet it can reset a board that is holding a load in the air. Installing from a moving branch (`npx skills`, `/plugin marketplace`) stays manual because it breaks the pinning rule of D-013.
+**Impact:** 17 resources are `copy`, 60 `manual`. Popularity is not a listing criterion: a tool that repeats Archon's personas, planning documents, or an existing row goes to "Not listed" with the reason.
+
+---
 ## D-013 · Ask-then-install for agent resources
 **Date:** 2026-12-06
 **Decision:** `resources.md` gets an Install Methods table: every resource is pinned to a full commit SHA and is either `copy` (skill folders copied from the pinned tarball) or `manual` (user installs from the README at the pinned commit). `scripts/install_resource.py` asks before each resource with `N` as the default, needs the ID typed back for high risk, refuses to overwrite an installed skill without `--force`, and appends the install to the target's AGENTS.md. The validator checks the table (one pinned row per resource).

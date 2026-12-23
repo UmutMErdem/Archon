@@ -93,3 +93,18 @@ def test_display_name_fallback():
     registry = {"ai_ml.md": {"label": "AI/ML"}}
     assert display_name("ai_ml.md", registry) == "AI/ML"
     assert display_name("new_thing.md", registry) == "New Thing"
+
+
+def test_is_skipped_path():
+    from archon_core import is_skipped_path
+
+    for path in (
+        ".pio/build",
+        "a/.piolibdeps/x",
+        "cmake-build-release",
+        "fw/.vscode/ipch/y",
+        "build",
+    ):
+        assert is_skipped_path(path), path
+    for path in ("", "src", "ipch", "cmake", "tools/builder", ".vscode"):
+        assert not is_skipped_path(path), path

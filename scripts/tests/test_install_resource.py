@@ -53,7 +53,11 @@ def test_list_filters_by_persona(capsys):
 
 def test_declined_install_changes_nothing(tmp_path, capsys):
     assert (
-        ir.main(["R-01", "--target", str(tmp_path)], ask=answers("n"), fetch=fake_fetch(SKILLS))
+        ir.main(
+            ["R-01", "--agent", "claude-code", "--target", str(tmp_path)],
+            ask=answers("n"),
+            fetch=fake_fetch(SKILLS),
+        )
         == 0
     )
     assert not (tmp_path / ".claude").exists() and not (tmp_path / "AGENTS.md").exists()
@@ -64,14 +68,28 @@ def test_no_answer_counts_as_no(tmp_path):
     def eof(_prompt):
         raise EOFError
 
-    assert ir.main(["R-01", "--target", str(tmp_path)], ask=eof, fetch=fake_fetch(SKILLS)) == 0
+    assert (
+        ir.main(
+            ["R-01", "--agent", "claude-code", "--target", str(tmp_path)],
+            ask=eof,
+            fetch=fake_fetch(SKILLS),
+        )
+        == 0
+    )
     assert not (tmp_path / ".claude").exists()
 
 
 def test_approved_install_copies_skills_and_records(tmp_path):
     (tmp_path / "AGENTS.md").write_text("# AGENTS.md\n\nexisting\n", encoding="utf-8")
     res = dict(ir.load_resources()["R-05"], path="skills")
-    args = ir.argparse.Namespace(target=str(tmp_path), dest=None, force=False)
+    args = ir.argparse.Namespace(
+        target=str(tmp_path),
+        dest=None,
+        agent="claude-code",
+        scope="project",
+        force=False,
+        skill=None,
+    )
     assert ir.install(res, args, answers("y"), fake_fetch(SKILLS), "2026-12-06") == "installed"
     skills = tmp_path / ".claude" / "skills"
     assert sorted(os.listdir(skills)) == ["alpha", "beta"]
@@ -84,7 +102,14 @@ def test_approved_install_copies_skills_and_records(tmp_path):
 def test_existing_skill_needs_force(tmp_path, capsys):
     res = dict(ir.load_resources()["R-05"], path="skills")
     (tmp_path / ".claude" / "skills" / "alpha").mkdir(parents=True)
-    args = ir.argparse.Namespace(target=str(tmp_path), dest=None, force=False)
+    args = ir.argparse.Namespace(
+        target=str(tmp_path),
+        dest=None,
+        agent="claude-code",
+        scope="project",
+        force=False,
+        skill=None,
+    )
     assert ir.install(res, args, answers("y"), fake_fetch(SKILLS)) == "failed"
     assert "already installed: alpha" in capsys.readouterr().out
     args.force = True
@@ -93,14 +118,28 @@ def test_existing_skill_needs_force(tmp_path, capsys):
 
 def test_high_risk_needs_id_typed_back(tmp_path):
     res = dict(ir.load_resources()["R-05"], risk="high", path="skills")
-    args = ir.argparse.Namespace(target=str(tmp_path), dest=None, force=False)
+    args = ir.argparse.Namespace(
+        target=str(tmp_path),
+        dest=None,
+        agent="claude-code",
+        scope="project",
+        force=False,
+        skill=None,
+    )
     assert ir.install(res, args, answers("y", "yes"), fake_fetch(SKILLS)) == "skipped"
     assert ir.install(res, args, answers("y", "R-05"), fake_fetch(SKILLS)) == "installed"
 
 
 def test_root_skill_uses_repo_name(tmp_path):
     res = dict(ir.load_resources()["R-23"])
-    args = ir.argparse.Namespace(target=str(tmp_path), dest=str(tmp_path / "s"), force=False)
+    args = ir.argparse.Namespace(
+        target=str(tmp_path),
+        dest=str(tmp_path / "s"),
+        agent="claude-code",
+        scope="project",
+        force=False,
+        skill=None,
+    )
     fetch = fake_fetch({"SKILL.md": "t", "assets/x.js": "y"})
     assert ir.install(res, args, answers("y"), fetch) == "installed"
     assert (tmp_path / "s" / "teardown" / "assets" / "x.js").exists()
@@ -110,7 +149,12 @@ def test_manual_resource_only_shows_readme(tmp_path, capsys):
     def never(*_):
         raise AssertionError("manual resources must not be downloaded")
 
-    assert ir.main(["R-14", "--target", str(tmp_path)], ask=never, fetch=never) == 0
+    assert (
+        ir.main(
+            ["R-14", "--agent", "claude-code", "--target", str(tmp_path)], ask=never, fetch=never
+        )
+        == 0
+    )
     out = capsys.readouterr().out
     assert "does not run install commands" in out and "/blob/" in out
 
@@ -136,7 +180,7 @@ def test_cli_errors(tmp_path, capsys):
     with pytest.raises(SystemExit):
         ir.main(["R-01"])
     with pytest.raises(SystemExit):
-        ir.main(["R-99", "--target", str(tmp_path)])
+        ir.main(["R-99", "--agent", "claude-code", "--target", str(tmp_path)])
 
 
 def test_display_dest_inside_target_home_and_elsewhere(tmp_path, monkeypatch):
@@ -161,3 +205,45 @@ def test_record_for_user_level_install_has_no_dotdot_path(tmp_path, monkeypatch)
     )
     agents = (tmp_path / "proj" / "AGENTS.md").read_text(encoding="utf-8")
     assert "→ `~/.claude/skills/` (no-ai-slop)" in agents and ".." not in agents
+
+
+def test_skill_filter_installs_only_named(tmp_path, capsys):
+    base = ["R-05", "--agent", "claude-code", "--target", str(tmp_path)]
+    fetch = fake_fetch(SKILLS)
+    assert ir.main([*base, "--skill", "beta"], ask=answers("y"), fetch=fetch) == 0
+    assert os.listdir(tmp_path / ".claude" / "skills") == ["beta"]
+    assert "(beta)" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Only: beta" in capsys.readouterr().out
+
+
+def test_unknown_skill_installs_nothing(tmp_path, capsys):
+    argv = [
+        "R-05",
+        "--agent",
+        "claude-code",
+        "--target",
+        str(tmp_path),
+        "--skill",
+        "alpha",
+        "--skill",
+        "nope",
+    ]
+    assert ir.main(argv, ask=answers("y"), fetch=fake_fetch(SKILLS)) == 1
+    assert "no such skill under 'skills': nope" in capsys.readouterr().out
+    assert not (tmp_path / ".claude").exists()
+
+
+def test_skill_filter_needs_one_resource(tmp_path):
+    with pytest.raises(SystemExit):
+        ir.main(
+            [
+                "R-05",
+                "R-06",
+                "--agent",
+                "claude-code",
+                "--target",
+                str(tmp_path),
+                "--skill",
+                "alpha",
+            ]
+        )

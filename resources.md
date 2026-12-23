@@ -232,6 +232,7 @@ How `scripts/install_resource.py` installs each resource. **copy**: download the
 | AI Website Cloner Template | Rebuilds other sites with their content and assets, a copyright risk; design-extract (R-74) reads a design system without copying the site |
 | prompts.chat | Generic role prompts; overlaps the personas without their sources and standards |
 | AppFlowy, Cal.com, OpenProject, OpenWhispr, Cap, VoiceStudio, Chatwoot, Open Generative AI | End-user applications; an agent does not work better in a project because of them |
+| MiroFish | Simulates social-media reactions with AI agents (AGPL-3.0). No measured forecast accuracy in its README; an open report shows different results for the same input; uploads go to Zep Cloud and the chosen model service; the API listens on all network interfaces and accepts an unchecked file-name parameter. Not evidence for demand, price, or sales |
 | Miro | Hosted product; diagram-design (R-24) produces diagrams as files in the project |
 | Harness² | Research framework for benchmark runs (Linux, Python 3.12), not an agent resource for a project |
 | napkin | No commits since 2026-02; a mistake log per repository duplicates KNOWN_ISSUES.md and agent memory |

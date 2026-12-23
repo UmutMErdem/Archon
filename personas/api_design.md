@@ -95,3 +95,4 @@ inherits:
 - **→ Mobile Native:** Mobile client SDK generation, push notification payload schemas
 - **→ Technical Writing:** OpenAPI spec formatting rules, documentation generator integration
 - **→ LLM Applications:** Tool and function-calling schemas, side-effect endpoints with idempotency and authorization
+- **→ Application Engineering:** Sandbox access, sample requests, version compatibility statements, customer integration requirements

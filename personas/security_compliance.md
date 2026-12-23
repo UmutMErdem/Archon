@@ -98,3 +98,4 @@ inherits:
 - **→ ERP/Enterprise:** Segregation of duties (SoD), audit trail logging, SOX controls
 - **→ API Design:** OAuth scope definitions, API key rotation policies, API access audit logging
 - **→ Medical Devices:** Medical device cybersecurity risk management, SBOM, vulnerability disclosure
+- **→ Application Engineering:** Security questionnaires, certificates, and evidence for customer compliance answers

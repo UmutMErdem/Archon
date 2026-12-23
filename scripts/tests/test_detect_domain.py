@@ -144,6 +144,7 @@ def test_gitignore_of_target_repo_is_honored(tmp_path, capsys):
         ("erp_enterprise.md", ["sale/__manifest__.py", "sale/models/a.py"]),
         ("mechanical_cad.md", ["BRACKET.STEP", "PLATE.SLDPRT"]),
         ("technical_writing.md", ["docusaurus.config.ts"]),
+        ("application_engineering.md", ["bid/RFP_pump_station.docx", "bid/compliance_matrix.xlsx"]),
     ],
 )
 def test_common_project_layouts(tmp_path, persona, paths):

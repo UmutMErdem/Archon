@@ -236,6 +236,20 @@ This document serves as a cross-domain reference for compliance standards, certi
 
 ---
 
+## Application Engineering / Technical Sales
+
+| Standard | Scope |
+|---|---|
+| Directive 2006/114/EC | Misleading and comparative advertising (EU) |
+| FTC Advertising Substantiation Policy | Reasonable basis for objective product claims before publication (USA) |
+| EAR | Export Administration Regulations, 15 CFR 730–774: export control of dual-use goods, software, and technology (USA) |
+| EU Dual-Use Regulation | Regulation (EU) 2021/821: export control of dual-use items (EU) |
+| FCPA | Foreign Corrupt Practices Act: bribery of foreign officials (USA) |
+| ISO 37001 | Anti-bribery management systems |
+| JCGM 106 | Measurement uncertainty in conformity assessment |
+
+---
+
 ## Product Management / Business Analysis
 
 | Standard | Scope |

@@ -6,6 +6,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 
 ### Added
 - Phase 0.8 and `scripts/expertise.py`: personas specialize through rules checked at primary sources and lessons proven in projects; changes to a persona need the user's approval (D-016).
+- Persona `application_engineering.md` (application engineering and technical sales, 31 personas in total) with reciprocal interfaces in eight personas and its standards in `compliance.md`; MiroFish reviewed and added under "Not listed" in `resources.md`.
 - `resources.md`: R-84 to R-93 (SkillSpector, Turkish Anti-AI Skill, Obsidian Skills, Rust Skills, Go Skills, KubeShark, Compose Performance Skills, Ghidra MCP, FreeCAD Robust MCP, TIA Portal MCP) from a review of the 1000 most viewed skills on a public ranking; three more candidates under "Not listed".
 - `resources.md`: R-78 to R-83 (Academic Research Skills, Arena, Task Observer, Supabase MCP, Unlimited OCR, Frugon) from transcripts of 48 short videos; outdated reasons under "Not listed" corrected.
 - `scripts/find_resource.py`: finds skills for a need among installed skills, `resources.md`, and GitHub; `--inspect` scans a repository without running it (`scripts/skill_scan.py`). Phase 0 Step 2c now has the agent search by itself (D-015).

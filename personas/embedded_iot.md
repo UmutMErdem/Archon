@@ -105,3 +105,4 @@ inherits: "none"
 - **→ Systems Programming:** HAL library integration, interrupt vector registration, BSP coordination
 - **→ Automotive:** ECU drivers, RTOS and bootloader foundations for AUTOSAR Classic stacks
 - **→ Medical Devices:** Firmware for software in a medical device, secure boot and update
+- **→ Application Engineering:** Evaluation firmware, driver and protocol compatibility, demo devices, field diagnostics

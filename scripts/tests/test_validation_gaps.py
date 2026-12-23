@@ -166,7 +166,9 @@ def test_force_updates_the_same_persona(_run, repo):  # noqa: F811
     assert cp.main([*with_args(signals="`*.qasm`, `*.qpy`"), "--force"]) == 0
     row = load_registry(os.path.join(repo, "detection_signals.md"))["quantum_computing.md"]
     assert row["signals"] == "`*.qasm`, `*.qpy`" and row["label"] == "Quantum"
-    assert "(31 personas)" in (repo / "README.md").read_text(encoding="utf-8")
+    assert f"({len(list_persona_files()) + 1} personas)" in (repo / "README.md").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_persona_and_profile_basics_cannot_be_dropped(monkeypatch):

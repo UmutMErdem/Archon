@@ -9,10 +9,12 @@ import sys
 import urllib.parse
 from collections import Counter
 
+import expertise
 import sync_matrix
 from archon_core import (
     COMPLIANCE_PATH,
     DETECTION_PATH,
+    EXPERTISE_DIR,
     INHERIT_PRIMARY,
     INTERFACE_RE,
     MATRIX_PATH,
@@ -371,6 +373,18 @@ def check_install_table(content):
     return errors
 
 
+def check_expertise(contents):
+    errors = []
+    for name in list_profile_files(EXPERTISE_DIR):
+        if name not in contents:
+            errors.append(f"expertise/{name}: no persona with this name")
+            continue
+        text = read_text(os.path.join(EXPERTISE_DIR, name))
+        found = expertise.check_records(name, text, contents[name]) + check_placeholders(text)
+        errors += [f"expertise/{name}: {msg}" for msg in found]
+    return errors
+
+
 def check_registry(registry, persona_files):
     on_disk = set(persona_files)
     errors = [
@@ -645,6 +659,7 @@ def run():
         found = check_resources(resources_md, persona_files) + check_install_table(resources_md)
         errors += [("RESOURCES", f"resources.md: {msg}") for msg in found]
 
+    errors += [("EXPERTISE", e) for e in check_expertise(contents)]
     errors += [("REGISTRY", e) for e in check_registry(registry, persona_files)]
     errors += [("INTERFACE", e) for e in check_interfaces(contents, registry)]
     errors += [("SIGNALS", e) for e in check_signal_collisions(registry)]

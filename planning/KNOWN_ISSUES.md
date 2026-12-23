@@ -2,6 +2,13 @@
 > Bug/issue tracker. Format: KI-NNN | severity | status.
 > KI-001…KI-038 come from the 2026-10-13 full review; all were fixed on branch `fix/review-plan`. IDs KI-024 and KI-028 were not assigned.
 ---
+## KI-051 · Embedded persona called EN 18031 mandatory
+**Status:** FIXED 2026-12-23 · **Severity:** medium
+**Symptom:** `embedded_iot.md` and `compliance.md` said EN 18031 is mandatory since 2025-08-01.
+**Root cause:** The date of the legal requirement was attached to the standard. The RED cybersecurity requirements apply since that date; EN 18031 is a harmonised standard listed with restrictions.
+**Fix:** Both texts corrected from Implementing Decision (EU) 2025/138; the check is recorded in `expertise/embedded_iot.md`. [verified]
+
+---
 ## KI-050 · Tests could reach the user's real home folder
 **Status:** FIXED 2026-12-23 · **Severity:** medium
 **Symptom:** Two fake test skills (`alpha`, `beta`) appeared in the real `~/.claude/skills` during the audit. [verified] The likely source is a mutated installer run by the test-quality check. [hypothesis]

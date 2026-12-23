@@ -5,6 +5,7 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Added
+- Phase 0.8 and `scripts/expertise.py`: personas specialize through rules checked at primary sources and lessons proven in projects; changes to a persona need the user's approval (D-016).
 - `resources.md`: R-84 to R-93 (SkillSpector, Turkish Anti-AI Skill, Obsidian Skills, Rust Skills, Go Skills, KubeShark, Compose Performance Skills, Ghidra MCP, FreeCAD Robust MCP, TIA Portal MCP) from a review of the 1000 most viewed skills on a public ranking; three more candidates under "Not listed".
 - `resources.md`: R-78 to R-83 (Academic Research Skills, Arena, Task Observer, Supabase MCP, Unlimited OCR, Frugon) from transcripts of 48 short videos; outdated reasons under "Not listed" corrected.
 - `scripts/find_resource.py`: finds skills for a need among installed skills, `resources.md`, and GitHub; `--inspect` scans a repository without running it (`scripts/skill_scan.py`). Phase 0 Step 2c now has the agent search by itself (D-015).
@@ -26,9 +27,10 @@ All notable changes to Archon are documented here. Format: [Keep a Changelog](ht
 - `compliance.md`: EU Cyber Resilience Act, NIS2, DORA, EN 18031, SLSA, SBOM, OpenTelemetry, ISO/IEC 42001, and tables for LLM applications, automotive, and medical device software.
 
 ### Fixed
-- Audit of all scripts and instructions: KI-044 to KI-050 (installer and scanner, domain detection, bootstrap, persona generator, validator, Phase 0 wording, test isolation).
+- Audit of all scripts and instructions: KI-044 to KI-051 (installer and scanner, domain detection, bootstrap, persona generator, validator, Phase 0 wording, test isolation).
 
 ### Changed
+- Tier 2 personas load as Hard Rules, interfaces, and topic titles; other topics are read when needed (F-23).
 - Domain detection is about six times faster on large folders, and Phase 0 no longer loads the whole of `resources.md` (F-18 to F-20).
 - Validator: new error categories BULLET and PATH; persona frontmatter accepts only `domain`, `expert_role`, `inherits`.
 - `install_resource.py` requires `--agent` or `--dest`; it no longer defaults to `.claude/skills` (KI-043).

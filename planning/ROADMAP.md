@@ -1,6 +1,13 @@
 # ROADMAP.md
 > Prioritized milestones. Update PROJECT_STATE.md on completion.
 ---
+## M-015 · Personas that specialize with use
+**Priority:** P1
+**Status:** ~~DONE (2026-12-23)~~
+**Goal:** Real work makes a persona more accurate without letting unproven text into it (D-016).
+**Tasks:**
+- [x] Phase 0.8, `scripts/expertise.py`, validator category EXPERTISE, first checks in `embedded_iot.md`
+
 ## M-001 · Stop data-destroying and broken tools
 **Priority:** P0
 **Status:** ~~DONE (2026-10-14)~~

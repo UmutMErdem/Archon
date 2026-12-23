@@ -26,3 +26,4 @@
 | F-20 | Token cost | Phase 0 loaded all of `resources.md` (~9.5k tokens) | IMPLEMENTED 2026-12-23 — Step 2c uses the `find_resource.py` output, ~1k tokens with source, license, and date [estimate] |
 | F-21 | CI | Node 20 actions deprecated, unpinned pip upgrade, no time limit | IMPLEMENTED 2026-12-23 — checkout@v7, setup-python@v7, `timeout-minutes: 15` |
 | F-22 | Reliability | 77 of 420 sampled code changes were not noticed by any test | IMPLEMENTED 2026-12-23 — tests for the important ones (`test_untested_paths.py`); not re-sampled |
+| F-23 | Token cost | Tier 2 personas were read whole | IMPLEMENTED 2026-12-23 — Hard Rules, interfaces, and topic titles first: `hardware_design.md` ~8.6k → ~1.9k tokens, others ~2.3k → ~1.1k [estimate, characters / 4]; topics read later add to this |

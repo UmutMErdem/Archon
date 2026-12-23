@@ -30,7 +30,7 @@ This document serves as a cross-domain reference for compliance standards, certi
 | UL / IEC 62368-1 | Audio/video and IT equipment safety |
 | IEC 60730 | Automatic electrical controls (household) |
 | ETSI EN 303 645 | IoT cybersecurity baseline (EU) |
-| EN 18031 | Cybersecurity requirements for radio equipment under the RED Delegated Act (EU) 2022/30, mandatory since 2025-08-01 |
+| EN 18031 | Harmonised standard (voluntary, listed with restrictions) for the RED cybersecurity requirements of Delegated Regulation (EU) 2022/30, which apply since 2025-08-01 |
 | ISED RSS | Radio equipment certification (Canada, formerly Industry Canada / IC) |
 
 ## Hardware Design (PCB)

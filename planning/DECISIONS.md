@@ -1,6 +1,13 @@
 # DECISIONS.md
 > Design/architecture decision log. Newest first.
 ---
+## D-016 · Personas specialize through evidence, not by rewriting themselves
+**Date:** 2026-12-23
+**Decision:** New Phase 0.8 (`architecture/07_expertise.md`), `scripts/expertise.py`, and `expertise/<persona>.md`. While working, the agent checks the persona rules that decide its output at a primary source and records confirmed, wrong, or unsourced. Lessons start as candidates and become verified with an https primary source or after two separate projects. The persona changes only in an edit the user approved. Tier 2 personas are loaded as Hard Rules, interfaces, and topic titles; the other topics are read when needed.
+**Rationale:** Letting an agent edit its own persona makes mistakes permanent, turns one project's habit into a general rule, and grows the file every session. A separate record with sources keeps errors reversible and visible. The key of a check is a hash of the rule text, so an edited rule counts as unchecked. Project names are stored as anonymous IDs because this repository is public. The first trial with two rules of `embedded_iot.md` found one wrong (EN 18031) and one incomplete (interrupt latency).
+**Impact:** Validator category EXPERTISE. At most five checks per session and 30 active lessons per persona limit the cost. The script can require a source but cannot judge it; reading the source stays the agent's duty. Tool and vendor facts still belong in profiles (D-011).
+
+---
 ## D-015 · Archon finds skills by need, for any agent
 **Date:** 2026-12-23
 **Decision:** Phase 0 Step 2c no longer only filters `resources.md`. The agent names one to three needs, and `scripts/find_resource.py` looks at installed skills, then `resources.md`, then GitHub. `--inspect` and `install_resource.py --repo` handle repositories outside the registry: pinned commit, static scan (`skill_scan.py`), confirmation, record in AGENTS.md. `install_resource.py` requires `--agent` or `--dest`; CI also runs on Windows and macOS.
